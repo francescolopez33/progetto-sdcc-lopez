@@ -2,5 +2,6 @@ __pycache__/
 .env
 node_modules/
 venv/
+backend/venv/
 postgres-data/
 dist/
