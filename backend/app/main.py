@@ -1,18 +1,21 @@
 from fastapi import FastAPI
 from app.database.db import engine, Base
+
 from app.api.auth_routes import router as auth_router
+from app.api.portfolio_routes import router as portfolio_router
+from app.api.stock_routes import router as stock_router
 
 import app.models.portfolio_models
 import app.models.user_model
+import app.models.stock_model
 
-from app.api.auth_routes import (
-    router as auth_router
-)
 
 Base.metadata.create_all(bind=engine) #x creare tutte le tabelle dei models
 
 app = FastAPI()
 app.include_router(auth_router)
+app.include_router(portfolio_router)
+app.include_router(stock_router)
 
 
 @app.get("/")
