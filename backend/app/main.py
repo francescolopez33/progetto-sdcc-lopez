@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.database.db import engine, Base
 
 from app.api.auth_routes import router as auth_router
@@ -13,6 +14,17 @@ import app.models.stock_model
 Base.metadata.create_all(bind=engine) #x creare tutte le tabelle dei models
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"  #Qui diciamo di accettare richieste da React
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
 app.include_router(auth_router)
 app.include_router(portfolio_router)
 app.include_router(stock_router)

@@ -58,7 +58,7 @@ def crea_stock(
         )
 
     
-    # Prepariamo la nuova azione da inserire nel database
+    #nuova azione da inserire nel database
     nuovo_stock = Stock(
         #Usiamo .upper() così se l'utente scrive "aapl", il DB salva "AAPL" in maiuscolo
         ticker=stock.ticker.upper(),
@@ -97,7 +97,7 @@ def lista_stock( #Restituisce tutti gli stock appartenenti ai portfolio dell'ute
     "/{stock_id}",
     response_model=StockResponse
 )
-def dettaglio_stock(
+def dettaglio_stock( #dettaglio singolo stock
         stock_id: int,
         utente: User = Depends(get_current_user),
         db: Session = Depends(get_db)
@@ -158,6 +158,7 @@ def modifica_stock(
     return stock
 
 
+#elimina stock
 @router.delete("/{stock_id}")
 def elimina_stock(
         stock_id: int,

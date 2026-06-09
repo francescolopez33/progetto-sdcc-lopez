@@ -1,0 +1,33 @@
+nav {
+
+    background-color: #f0f0f0;
+
+    padding: 15px 30px;
+
+    margin-bottom: 30px;
+}
+
+nav h2 {
+
+    margin-bottom: 10px;
+}
+
+nav ul {
+
+    display: flex;
+
+    gap: 20px;
+
+    list-style: none;
+
+    padding: 0;
+}
+
+nav a {
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    color: black;
+}
