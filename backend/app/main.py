@@ -5,6 +5,7 @@ from app.database.db import engine, Base
 from app.api.auth_routes import router as auth_router
 from app.api.portfolio_routes import router as portfolio_router
 from app.api.stock_routes import router as stock_router
+from app.api.finance_routes import router as finance_router
 
 import app.models.portfolio_models
 import app.models.user_model
@@ -28,6 +29,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(portfolio_router)
 app.include_router(stock_router)
+app.include_router(finance_router)
 
 
 @app.get("/")
