@@ -58,27 +58,30 @@ def ottieni_prezzo_live(ticker: str):
     
 
 def ottieni_storico(ticker: str, period: str = "1mo"):
-    #Recupera lo storico dei prezzi di chiusura per un dato periodo.
-    #Periodi supportati: 1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max
+    # Recupera lo storico dei prezzi di chiusura per un dato periodo.
+    # Periodi supportati: 1d, 5d, 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max
     
     try:
         ticker_maiuscolo = ticker.upper()
         azione = yf.Ticker(ticker_maiuscolo)
         
-        #Scarica lo storico 
+        # Scarica lo storico 
         storico = azione.history(period=period)
         
         if storico.empty:
             return {"valido": False, "errore": "Nessun dato storico trovato."}
             
+       
+        storico = storico.dropna(subset=['Close'])
+            
         dati_storici = []
         
-        #Itera riga per riga la tabella restituita da yfinance
+        # Itera riga per riga la tabella restituita da yfinance
         for data, riga in storico.iterrows():
-            #Convertirela data 
+            # Convertire la data 
             data_formattata = data.strftime("%Y-%m-%d")
             
-            #Estrae il prezzo di chiusura arrotondato
+            # Estrae il prezzo di chiusura arrotondato
             prezzo_chiusura = round(float(riga['Close']), 2)
             
             dati_storici.append({

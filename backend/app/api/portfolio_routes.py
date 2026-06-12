@@ -170,7 +170,7 @@ def calcola_valutazione_portafoglio(id: int, db: Session = Depends(get_db)):
     """
     Calcola il valore totale di mercato di un portafoglio sommando il valore di tutte le sue azioni.
     """
-    #Recuperiamo il portafoglio 
+    #Recupero il portafoglio 
     portafoglio = db.query(Portfolio).filter(Portfolio.id == id).first()
     
     if not portafoglio:
@@ -179,7 +179,7 @@ def calcola_valutazione_portafoglio(id: int, db: Session = Depends(get_db)):
     valore_totale = 0.0
     dettaglio_azioni = []
 
-    #Cicliamo su tutte le azioni associate 
+    #Ciclo su tutte le azioni associate 
     for azione in portafoglio.stocks:
         ticker = azione.ticker
         # (Usa .quantita perché è così che l'hai chiamato nel modello Stock)
