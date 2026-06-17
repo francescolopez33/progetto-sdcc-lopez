@@ -1,95 +1,159 @@
 import { useState, useEffect } from "react";
 import Layout from "../components/Layout";
-import { getPortfolios, createPortfolio, deletePortfolio } from "../services/portfolioService";
+import {
+  getPortfolios,
+  createPortfolio,
+  deletePortfolio,
+} from "../services/portfolioService";
+import "./PortfolioPaage.css";
 
 function PortfolioPage() {
-    //Definiamo gli (state) per la lista dei portafogli e per il nome del nuovo
-    const [portfolios, setPortfolios] = useState([]);
-    const [nuovoNome, setNuovoNome] = useState("");
+  const [portfolios, setPortfolios] = useState([]);
+  const [nuovoNome, setNuovoNome] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [errore, setErrore] = useState("");
+  const [messaggio, setMessaggio] = useState("");
 
-    //Funzione per scaricare i dati dal backend
-    const caricaPortafogli = async () => {
-        try {
-            const data = await getPortfolios();
-            setPortfolios(data); //Salviamo i dati nello state
-        } catch (error) {
-            console.error("Errore nel caricamento dei portafogli:", error);
-        }
-    };
+  const caricaPortafogli = async () => {
+    try {
+      setLoading(true);
+      setErrore("");
+      const data = await getPortfolios();
+      setPortfolios(data);
+    } catch (error) {
+      console.error("Errore nel caricamento dei portafogli:", error);
+      setErrore("Impossibile caricare i portafogli.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    //Appena si apre la pagina, eseguiamo la funzione
-    useEffect(() => {
-        caricaPortafogli();
-    }, []);
+  useEffect(() => {
+    caricaPortafogli();
+  }, []);
 
-    //tasto "Crea"
-    const handleCrea = async () => {
-        if (!nuovoNome) return; // Se l'input è vuoto non fa nulla
-        
-        try {
-            await createPortfolio(nuovoNome);
-            setNuovoNome(""); //Svuotare input
-            caricaPortafogli(); //Ricarichiamo la lista aggiornata dal backend
-        } catch (error) {
-            console.error("Errore nella creazione:", error);
-        }
-    };
+  const handleCrea = async () => {
+    if (!nuovoNome.trim()) return;
 
-    //tasto Elimina
-    const handleElimina = async (id) => {
-        try {
-            await deletePortfolio(id);
-            caricaPortafogli(); //Ricaricare la lista dopo aver eliminato
-        } catch (error) {
-            console.error("Errore nell'eliminazione:", error);
-        }
-    };
+    try {
+      setCreating(true);
+      setErrore("");
+      setMessaggio("");
 
-    return (
-        <Layout>
-            <h1>I Miei Portafogli</h1>
-            <p>Gestisci qui i tuoi contenitori di azioni.</p>
+      await createPortfolio(nuovoNome);
+      setNuovoNome("");
+      setMessaggio("Portafoglio creato correttamente.");
+      caricaPortafogli();
+    } catch (error) {
+      console.error("Errore nella creazione:", error);
+      setErrore("Errore durante la creazione del portafoglio.");
+    } finally {
+      setCreating(false);
+    }
+  };
 
-            {/*Creazione Portafoglio */}
-            <div style={{ backgroundColor: "#f0f2f5", padding: "15px", borderRadius: "8px", marginBottom: "20px" }}>
-                <h3>Crea un nuovo portafoglio</h3>
-                <input
-                    type="text"
-                    placeholder="Nome es. 'Token'..."
-                    value={nuovoNome}
-                    onChange={(e) => setNuovoNome(e.target.value)}
-                    style={{ padding: "8px", marginRight: "10px", width: "250px" }}
-                />
-                <button onClick={handleCrea} style={{ padding: "8px 15px", cursor: "pointer" }}>
-                    Crea Portafoglio
-                </button>
+  const handleElimina = async (id) => {
+    try {
+      setErrore("");
+      setMessaggio("");
+      await deletePortfolio(id);
+      setMessaggio("Portafoglio eliminato correttamente.");
+      caricaPortafogli();
+    } catch (error) {
+      console.error("Errore nell'eliminazione:", error);
+      setErrore("Errore durante l'eliminazione del portafoglio.");
+    }
+  };
+
+  return (
+    <Layout>
+      <section className="portfolio-page">
+        <div className="portfolio-page__header">
+          <span className="portfolio-page__eyebrow">Portfolio workspace</span>
+          <h1 className="portfolio-page__title">I miei portafogli</h1>
+          <p className="portfolio-page__description">
+            Crea, organizza e gestisci i contenitori che userai per monitorare i tuoi asset.
+          </p>
+        </div>
+
+        <div className="portfolio-create card">
+          <div className="portfolio-create__content">
+            <div>
+              <h2 className="portfolio-create__title">Crea un nuovo portafoglio</h2>
+              <p className="portfolio-create__text">
+                Scegli un nome chiaro, ad esempio “ETF”, “Tech USA” o “Lungo termine”.
+              </p>
             </div>
 
-            {/*Lista dei Portafogli */}
-            <h3>I tuoi Portafogli Attivi</h3>
-            
-            {portfolios.length === 0 ? (
-                <p style={{ fontStyle: "italic", color: "gray" }}>
-                    Non hai ancora nessun portafoglio. Creane uno qui sopra!
-                </p>
-            ) : (
-                <ul style={{ listStyleType: "none", padding: 0 }}>
-                    {portfolios.map((portafoglio) => (
-                        <li key={portafoglio.id} style={{ backgroundColor: "#ffffff", padding: "15px", marginBottom: "10px", borderRadius: "6px", border: "1px solid #ddd", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <strong>{portafoglio.name}</strong>
-                            
-                            <button 
-                                onClick={() => handleElimina(portafoglio.id)}
-                                style={{ backgroundColor: "#ff4d4f", color: "white", border: "none", padding: "5px 10px", borderRadius: "4px", cursor: "pointer" }}
-                            >
-                                Elimina
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-        </Layout>
-    );
+            <div className="portfolio-create__form">
+              <input
+                type="text"
+                placeholder="Nome del portafoglio"
+                value={nuovoNome}
+                onChange={(e) => setNuovoNome(e.target.value)}
+                className="portfolio-input"
+              />
+
+              <button
+                onClick={handleCrea}
+                disabled={!nuovoNome.trim() || creating}
+                className="portfolio-button"
+              >
+                {creating ? "Creazione..." : "Crea portafoglio"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {errore && <div className="portfolio-alert portfolio-alert--error">{errore}</div>}
+        {messaggio && <div className="portfolio-alert portfolio-alert--success">{messaggio}</div>}
+
+        <div className="portfolio-list-section">
+          <div className="portfolio-list-section__header">
+            <h2>Portafogli attivi</h2>
+            <span className="portfolio-counter">
+              {loading ? "..." : `${portfolios.length} totali`}
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="portfolio-empty card">
+              <p>Caricamento in corso...</p>
+            </div>
+          ) : portfolios.length === 0 ? (
+            <div className="portfolio-empty card">
+              <h3>Nessun portafoglio disponibile</h3>
+              <p>Crea il tuo primo portafoglio per iniziare a organizzare i tuoi investimenti.</p>
+            </div>
+          ) : (
+            <div className="portfolio-grid">
+              {portfolios.map((portafoglio) => (
+                <article key={portafoglio.id} className="portfolio-item card">
+                  <div className="portfolio-item__main">
+                    <div className="portfolio-item__icon">P</div>
+                    <div>
+                      <h3 className="portfolio-item__name">{portafoglio.name}</h3>
+                      <p className="portfolio-item__meta">ID portafoglio #{portafoglio.id}</p>
+                    </div>
+                  </div>
+
+                  <div className="portfolio-item__actions">
+                    <button
+                      onClick={() => handleElimina(portafoglio.id)}
+                      className="portfolio-delete-button"
+                    >
+                      Elimina
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </Layout>
+  );
 }
 
 export default PortfolioPage;

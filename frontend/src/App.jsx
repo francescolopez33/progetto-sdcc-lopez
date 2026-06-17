@@ -1,22 +1,24 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar";
+//import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import PortfolioPage from "./pages/PortfolioPage";
 import UploadPage from "./pages/UploadPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import ProtectedRoute from "./components/ProtectedRoute"; // <-- Importiamo il buttafuori
 
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
+      
       <Routes>
         
-        {/* Questa è pubblica: tutti possono vederla */}
+        {/*è pubblica: tutti possono vederla */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-        {/* Queste sono PROTETTE: ci entri solo se hai il token */}
+        {/*sono PROTETTE:solo con token */}
         <Route 
           path="/" 
           element={ <ProtectedRoute> <Dashboard /> </ProtectedRoute> } 

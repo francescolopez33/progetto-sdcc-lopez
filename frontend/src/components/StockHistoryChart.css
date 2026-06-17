@@ -1,0 +1,36 @@
+.analytics-chart-card {
+  padding: 22px;
+}
+
+.analytics-chart-card__title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.analytics-chart-card__body {
+  width: 100%;
+}
+
+.analytics-chart-card__body--medium {
+  height: 320px;
+}
+
+.analytics-chart-card__body--large {
+  height: 360px;
+}
+
+@media (max-width: 768px) {
+  .analytics-chart-card {
+    padding: 18px;
+  }
+
+  .analytics-chart-card__body--medium {
+    height: 280px;
+  }
+
+  .analytics-chart-card__body--large {
+    height: 300px;
+  }
+}

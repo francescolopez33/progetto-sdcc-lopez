@@ -22,12 +22,41 @@ export const financeApi = {
     },
     //Valutazione
     getPortfolioValuation: async (id) => {
-        const response = await axios.get(`${API_URL}/portfolio/${id}/valuation`);
+        const token = localStorage.getItem("token");
+        const response = await axios.get(`${API_URL}/portfolio/${id}/valuation`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
         return response.data;
     },
+
+
     //Profitto e Perdita 
     getProfitLoss: async (id) => {
-        const response = await axios.get(`${API_URL}/portfolio/${id}/profit-loss`);
+        const token = localStorage.getItem("token");
+        const response = await axios.get(`${API_URL}/portfolio/${id}/profit-loss`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        return response.data;
+    },
+
+    //funzione per l'Upload
+    uploadPortfolioFile: async (id, file) => {
+        //FormData necessario per inviare file binari tramite HTTP
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const token = localStorage.getItem("token");
+
+        const response = await axios.post(`${API_URL}/portfolio/${id}/upload`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                'Authorization': `Bearer ${token}`
+            },
+        });
         return response.data;
     }
 };

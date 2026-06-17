@@ -1,187 +1,224 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Layout from "../components/Layout";
 import Card from "../components/Card";
-import StatCard from "../components/StatCard"; 
+import StatCard from "../components/StatCard";
 import { getMe } from "../services/authService";
-import { financeApi } from "../services/financeApi"; 
+import { financeApi } from "../services/financeApi";
 import StockHistoryChart from "../components/StockHistoryChart";
 import PortfolioAllocationChart from "../components/PortfolioAllocationChart";
+import "./Dashboard.css";
 
 function Dashboard() {
-    const [utente, setUtente] = useState(null);
-    const [portfolioDati, setPortfolioDati] = useState(null);
-    const [erroreFinanza, setErroreFinanza] = useState(null);
+  const [utente, setUtente] = useState(null);
+  const [portfolioDati, setPortfolioDati] = useState(null);
+  const [erroreFinanza, setErroreFinanza] = useState(null);
 
-    
-    const PORTFOLIO_TEST_ID = 2;
+  const PORTFOLIO_TEST_ID = 2;
 
-    useEffect(() => {
-        const caricaDatiDashboard = async () => {
-            
-            try {
-                const datiUtente = await getMe();
-                setUtente(datiUtente);
-            } catch (error) {
-                console.error("Errore nel recupero utente:", error);
-            }
+  useEffect(() => {
+    const caricaDatiDashboard = async () => {
+      try {
+        const datiUtente = await getMe();
+        setUtente(datiUtente);
+      } catch (error) {
+        console.error("Errore nel recupero utente:", error);
+      }
 
-            //dati finanziari
-            try {
-                const datiFinanza = await financeApi.getProfitLoss(PORTFOLIO_TEST_ID);
-                setPortfolioDati(datiFinanza);
-            } catch (error) {
-                console.error("Errore finanza:", error);
-                setErroreFinanza("Nessun portafoglio trovato o errore di connessione.");
-            }
-        };
-
-        caricaDatiDashboard();
-    }, []);
-
-    
-    const gridStyle = {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-        gap: "20px",
-        marginBottom: "30px"
+      try {
+        const datiFinanza = await financeApi.getProfitLoss(PORTFOLIO_TEST_ID);
+        setPortfolioDati(datiFinanza);
+      } catch (error) {
+        console.error("Errore finanza:", error);
+        setErroreFinanza("Nessun portafoglio trovato o errore di connessione.");
+      }
     };
 
-    return (
-        <Layout>
-            <h1>Dashboard</h1>
+    caricaDatiDashboard();
+  }, []);
 
-            {}
-            {utente && (
-                <div style={{ backgroundColor: "#e0f7fa", padding: "15px", borderRadius: "8px", marginBottom: "30px" }}>
-                    <h3 style={{ margin: "0 0 10px 0" }}>Benvenuto {utente.username}! 👋</h3>
-                    <p style={{ margin: "0" }}>Email: <strong>{utente.email}</strong></p>
-                </div>
-            )}
+  const bestAsset = useMemo(() => {
+    if (!portfolioDati?.analisi_dettagliata_asset?.length) return null;
+    return [...portfolioDati.analisi_dettagliata_asset].sort(
+      (a, b) => b.performance_percentuale - a.performance_percentuale
+    )[0];
+  }, [portfolioDati]);
 
-            <p style={{ marginBottom: "20px", color: "#666" }}>
-                Panoramica del tuo portafoglio principale.
+  const worstAsset = useMemo(() => {
+    if (!portfolioDati?.analisi_dettagliata_asset?.length) return null;
+    return [...portfolioDati.analisi_dettagliata_asset].sort(
+      (a, b) => a.performance_percentuale - b.performance_percentuale
+    )[0];
+  }, [portfolioDati]);
+
+  return (
+    <Layout>
+      <section className="dashboard-page">
+        <div className="dashboard-page__header">
+          <div>
+            <span className="dashboard-page__eyebrow">Overview</span>
+            <h1 className="dashboard-page__title">Dashboard</h1>
+            <p className="dashboard-page__description">
+              Panoramica del tuo portafoglio principale, con andamento di mercato e dettaglio delle posizioni.
             </p>
+          </div>
 
-            {}
-            {erroreFinanza ? (
-                <p style={{ color: "red" }}>{erroreFinanza}</p>
-            ) : portfolioDati ? (
-                <div style={gridStyle}>
-                    <StatCard 
-                        titolo="Valore Attuale" 
-                        valore={`$${portfolioDati.valore_di_mercato_attuale}`} 
-                    />
-                    <StatCard 
-                        titolo="Capitale Investito" 
-                        valore={`$${portfolioDati.capitale_investito_totale}`} 
-                    />
-                    <StatCard 
-                        titolo="Profitto / Perdita" 
-                        valore={`$${portfolioDati.profit_loss_complessivo}`} 
-                        sottotitolo={`${portfolioDati.performance_complessiva_percentuale}%`}
-                        isPositive={portfolioDati.profit_loss_complessivo >= 0}
-                    />
-                    <StatCard 
-                        titolo="Asset in portafoglio" 
-                        valore={portfolioDati.analisi_dettagliata_asset.length} 
-                    />
+          {utente && (
+            <div className="dashboard-welcome">
+              <span className="dashboard-welcome__label">Account attivo</span>
+              <h3>Benvenuto {utente.username} 👋</h3>
+              <p>
+                Email: <strong>{utente.email}</strong>
+              </p>
+            </div>
+          )}
+        </div>
+
+        {erroreFinanza ? (
+          <div className="dashboard-feedback dashboard-feedback--error">
+            {erroreFinanza}
+          </div>
+        ) : portfolioDati ? (
+          <>
+            <div className="dashboard-stats">
+              <StatCard
+                titolo="Valore attuale"
+                valore={`$${portfolioDati.valore_di_mercato_attuale}`}
+              />
+              <StatCard
+                titolo="Capitale investito"
+                valore={`$${portfolioDati.capitale_investito_totale}`}
+              />
+              <StatCard
+                titolo="Profitto / Perdita"
+                valore={`$${portfolioDati.profit_loss_complessivo}`}
+                sottotitolo={`${portfolioDati.performance_complessiva_percentuale}%`}
+                isPositive={portfolioDati.profit_loss_complessivo >= 0}
+              />
+              <StatCard
+                titolo="Asset in portafoglio"
+                valore={portfolioDati.analisi_dettagliata_asset.length}
+              />
+            </div>
+
+            <section className="dashboard-section">
+              <StockHistoryChart ticker="AAPL" />
+            </section>
+
+            <section className="dashboard-section dashboard-allocation">
+              <div className="dashboard-allocation__chart">
+                <PortfolioAllocationChart assets={portfolioDati.analisi_dettagliata_asset} />
+              </div>
+
+              <div className="dashboard-allocation__side">
+                <article className="card dashboard-highlight">
+                  <span className="dashboard-highlight__eyebrow">Top performer</span>
+                  <h3 className="dashboard-highlight__title">Migliore performance</h3>
+                  <p className="dashboard-highlight__text">
+                    L’asset con il rendimento più alto nel portafoglio.
+                  </p>
+
+                  {bestAsset ? (
+                    <div className="dashboard-highlight__value dashboard-highlight__value--positive">
+                      <span>{bestAsset.ticker}</span>
+                      <strong>+{bestAsset.performance_percentuale}%</strong>
+                    </div>
+                  ) : (
+                    <p className="dashboard-highlight__empty">Nessun dato disponibile.</p>
+                  )}
+                </article>
+
+                <article className="card dashboard-highlight">
+                  <span className="dashboard-highlight__eyebrow">Worst performer</span>
+                  <h3 className="dashboard-highlight__title">Peggiore performance</h3>
+                  <p className="dashboard-highlight__text">
+                    L’asset con il rendimento più debole nel portafoglio.
+                  </p>
+
+                  {worstAsset ? (
+                    <div
+                      className={`dashboard-highlight__value ${
+                        worstAsset.performance_percentuale >= 0
+                          ? "dashboard-highlight__value--positive"
+                          : "dashboard-highlight__value--negative"
+                      }`}
+                    >
+                      <span>{worstAsset.ticker}</span>
+                      <strong>
+                        {worstAsset.performance_percentuale > 0 ? "+" : ""}
+                        {worstAsset.performance_percentuale}%
+                      </strong>
+                    </div>
+                  ) : (
+                    <p className="dashboard-highlight__empty">Nessun dato disponibile.</p>
+                  )}
+                </article>
+              </div>
+            </section>
+
+            <section className="dashboard-section">
+              <div className="card dashboard-table-card">
+                <div className="dashboard-table-card__header">
+                  <h3>Dettaglio posizioni</h3>
+                  <p>Vista completa di quantità, prezzi e profit/loss per ogni asset.</p>
                 </div>
-            ) : (
-                <p>Caricamento dati di mercato in corso...</p>
-            )}
 
-            {}
-            <div style={{ marginBottom: "40px" }}>
-                <StockHistoryChart ticker="AAPL" />
-            </div>
+                <div className="dashboard-table-wrap">
+                  <table className="dashboard-table">
+                    <thead>
+                      <tr>
+                        <th>Ticker</th>
+                        <th>Quantità</th>
+                        <th>Prezzo medio</th>
+                        <th>Prezzo attuale</th>
+                        <th>Valore totale</th>
+                        <th>P/L</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {portfolioDati.analisi_dettagliata_asset.map((asset, index) => (
+                        <tr key={index}>
+                          <td className="dashboard-table__ticker">{asset.ticker}</td>
+                          <td>{asset.quantita}</td>
+                          <td>${asset.prezzo_acquisto}</td>
+                          <td>${asset.prezzo_attuale}</td>
+                          <td className="dashboard-table__strong">${asset.valore_attuale_totale}</td>
+                          <td
+                            className={
+                              asset.profit_loss >= 0
+                                ? "dashboard-table__pl dashboard-table__pl--positive"
+                                : "dashboard-table__pl dashboard-table__pl--negative"
+                            }
+                          >
+                            {asset.profit_loss >= 0 ? "+" : ""}${asset.profit_loss}
+                            <span>({asset.performance_percentuale}%)</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </>
+        ) : (
+          <div className="dashboard-feedback">Caricamento dati di mercato in corso...</div>
+        )}
 
-            {/*GRAFICO A TORTA*/}
-            {portfolioDati && (
-                <>
-                    <div style={{ marginTop: "40px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "20px", marginBottom: "40px" }}>
-                        {/* Grafico a Torta */}
-                        <PortfolioAllocationChart assets={portfolioDati.analisi_dettagliata_asset} />
-                        
-                        {/* Colonna per le due Card (Migliore e Peggiore) */}
-                        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-                            {/* Card TOP Performer */}
-                            <div className="card" style={{ padding: "20px", flex: 1 }}>
-                                <h3 style={{ color: "#555", marginTop: 0 }}>Top Performer 🚀</h3>
-                                <p style={{ fontSize: "14px", color: "#666" }}>L'asset con la migliore performance.</p>
-                                {(() => {
-                                    const best = [...portfolioDati.analisi_dettagliata_asset].sort((a, b) => b.performance_percentuale - a.performance_percentuale)[0];
-                                    if (!best) return <p>Nessun dato disponibile</p>;
-                                    return (
-                                        <div style={{ marginTop: "20px" }}>
-                                            <span style={{ fontSize: "28px", fontWeight: "bold", color: "#2e7d32" }}>{best.ticker}</span>
-                                            <span style={{ marginLeft: "15px", fontSize: "20px", color: "#2e7d32", fontWeight: "600" }}>+{best.performance_percentuale}%</span>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
+        <section className="dashboard-shortcuts">
+          <div className="dashboard-shortcuts__header">
+            <h2>Scorciatoie</h2>
+            <p>Accessi rapidi alle sezioni principali della piattaforma.</p>
+          </div>
 
-                            {/* Card WORST Performer */}
-                            <div className="card" style={{ padding: "20px", flex: 1 }}>
-                                <h3 style={{ color: "#555", marginTop: 0 }}>Worst Performer 📉</h3>
-                                <p style={{ fontSize: "14px", color: "#666" }}>L'asset con la peggiore performance.</p>
-                                {(() => {
-                                    const worst = [...portfolioDati.analisi_dettagliata_asset].sort((a, b) => a.performance_percentuale - b.performance_percentuale)[0];
-                                    if (!worst) return <p>Nessun dato disponibile</p>;
-                                    const colore = worst.performance_percentuale >= 0 ? "#2e7d32" : "#d32f2f";
-                                    const segno = worst.performance_percentuale > 0 ? "+" : "";
-                                    return (
-                                        <div style={{ marginTop: "20px" }}>
-                                            <span style={{ fontSize: "28px", fontWeight: "bold", color: colore }}>{worst.ticker}</span>
-                                            <span style={{ marginLeft: "15px", fontSize: "20px", color: colore, fontWeight: "600" }}>{segno}{worst.performance_percentuale}%</span>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Tabella Riassuntiva di tutti gli Asset */}
-                    <div className="card" style={{ padding: "20px", overflowX: "auto", marginBottom: "40px" }}>
-                        <h3 style={{ color: "#555", marginTop: 0, marginBottom: "20px" }}>Dettaglio Posizioni</h3>
-                        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-                            <thead>
-                                <tr style={{ borderBottom: "2px solid #eee" }}>
-                                    <th style={{ padding: "10px", color: "#666" }}>Ticker</th>
-                                    <th style={{ padding: "10px", color: "#666" }}>Quantità</th>
-                                    <th style={{ padding: "10px", color: "#666" }}>Prezzo Medio</th>
-                                    <th style={{ padding: "10px", color: "#666" }}>Prezzo Attuale</th>
-                                    <th style={{ padding: "10px", color: "#666" }}>Valore Totale</th>
-                                    <th style={{ padding: "10px", color: "#666" }}>P/L</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {portfolioDati.analisi_dettagliata_asset.map((asset, index) => (
-                                    <tr key={index} style={{ borderBottom: "1px solid #f9f9f9" }}>
-                                        <td style={{ padding: "10px", fontWeight: "bold" }}>{asset.ticker}</td>
-                                        <td style={{ padding: "10px" }}>{asset.quantita}</td>
-                                        <td style={{ padding: "10px" }}>${asset.prezzo_acquisto}</td>
-                                        <td style={{ padding: "10px" }}>${asset.prezzo_attuale}</td>
-                                        <td style={{ padding: "10px", fontWeight: "bold" }}>${asset.valore_attuale_totale}</td>
-                                        <td style={{ padding: "10px", color: asset.profit_loss >= 0 ? "#2e7d32" : "#d32f2f", fontWeight: "bold" }}>
-                                            {asset.profit_loss >= 0 ? "+" : ""}${asset.profit_loss} <span style={{ fontSize: "12px", opacity: 0.8 }}>({asset.performance_percentuale}%)</span>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </>
-            )}
-            {/*VECCHIE CARD DI NAVIGAZIONE */}
-            <h2 style={{ fontSize: "18px", marginTop: "40px" }}>Scorciatoie</h2>
-            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
-                <div style={{ flex: 1 }}><Card titolo="Portfolio" contenuto="Gestisci i tuoi portfolio finanziari." /></div>
-                <div style={{ flex: 1 }}><Card titolo="Upload" contenuto="Importa file CSV o JSON." /></div>
-                <div style={{ flex: 1 }}><Card titolo="Analytics" contenuto="Visualizza statistiche e grafici." /></div>
-            </div>
-
-        </Layout>
-    );
+          <div className="dashboard-shortcuts__grid">
+            <Card titolo="Portfolio" contenuto="Gestisci i tuoi portfolio finanziari." />
+            <Card titolo="Upload" contenuto="Importa file CSV o JSON." />
+            <Card titolo="Analytics" contenuto="Visualizza statistiche e grafici." />
+          </div>
+        </section>
+      </section>
+    </Layout>
+  );
 }
 
 export default Dashboard;

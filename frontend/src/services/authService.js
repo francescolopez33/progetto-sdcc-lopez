@@ -1,21 +1,29 @@
 import api from "./api";
+//import axios from 'axios';
 
 export const login = async (email, password) => {
-    //Creo un Form virtuale per accontentare FastAPI
-    const params = new URLSearchParams();
-    
-    //FastAPI vuole che il campo si chiami "username", anche se gli passo l'email
-    params.append("username", email); 
-    params.append("password", password);
+  const params = new URLSearchParams();
+  params.append("username", email);
+  params.append("password", password);
 
-    //invia la richiesta dicendo ad Axios di non usare il JSON, ma il Form
-    const response = await api.post("/auth/login", params, {
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-    });
+  const response = await api.post("/auth/login", params, {
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+  });
 
-    return response.data;
+  return response.data;
+};
+
+
+export const registerUser = async (username, email, password) => {
+  const response = await api.post("/auth/register", {
+    username,
+    email,
+    password,
+  });
+
+  return response.data;
 };
 
 
