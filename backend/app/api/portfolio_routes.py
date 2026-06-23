@@ -173,16 +173,16 @@ def elimina_portfolio(
 @router.get("/{id}/valuation")
 def calcola_valutazione_portafoglio(
     id: int, 
-    utente: User = Depends(get_current_user), # <-- AGGIUNTO IL BUTTAFUORI
+    utente: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
     """
     Calcola il valore totale di mercato di un portafoglio sommando il valore di tutte le sue azioni.
     """
-    # Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
+    #Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
     portafoglio = db.query(Portfolio).filter(
         Portfolio.id == id,
-        Portfolio.user_id == utente.id # <-- REGOLA DI SICUREZZA
+        Portfolio.user_id == utente.id
     ).first()
     
     if not portafoglio:
@@ -191,7 +191,7 @@ def calcola_valutazione_portafoglio(
     valore_totale = 0.0
     dettaglio_azioni = []
 
-    # Ciclo su tutte le azioni associate 
+    #Ciclo su tutte le azioni associate 
     for azione in portafoglio.stocks:
         ticker = azione.ticker
         quantita = azione.quantita 
@@ -221,16 +221,16 @@ def calcola_valutazione_portafoglio(
 @router.get("/{id}/profit-loss")
 def calcola_profitto_perdita_portafoglio(
     id: int, 
-    utente: User = Depends(get_current_user), # <-- AGGIUNTO IL BUTTAFUORI
+    utente: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
     """
     Calcola il profitto/perdita (P&L) sia delle singole azioni sia complessivo del portafoglio
     """
-    # Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
+    #Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
     portafoglio = db.query(Portfolio).filter(
         Portfolio.id == id,
-        Portfolio.user_id == utente.id # <-- REGOLA DI SICUREZZA
+        Portfolio.user_id == utente.id 
     ).first()
     
     if not portafoglio:
@@ -289,10 +289,8 @@ async def upload_portfolio_file(
         utente: User = Depends(get_current_user),
         db: Session = Depends(get_db)
 ):
-    """
-    FASE 6A, 6B, 6C: Ricezione, Parsing e Validazione di file CSV o JSON.
-    """
-    # 1. Verifica Portafoglio
+  
+    #Verifica Portafoglio
     portfolio = db.query(Portfolio).filter(
         Portfolio.id == portfolio_id,
         Portfolio.user_id == utente.id
@@ -301,14 +299,14 @@ async def upload_portfolio_file(
     if portfolio is None:
         raise HTTPException(status_code=404, detail="Portfolio non trovato.")
 
-    # 2. Lettura del file (in memoria)
+    #Lettura del file in memoria
     content = await file.read()
     try:
         text = content.decode("utf-8")
     except UnicodeDecodeError:
         raise HTTPException(status_code=400, detail="Formato file non supportato. Usa la codifica UTF-8.")
 
-    # --- FASE 6B: PARSING ---
+    #parsing
     dati_estratti = []
     filename = file.filename.lower()
 
@@ -319,7 +317,7 @@ async def upload_portfolio_file(
                 raise ValueError("Il file JSON deve contenere una lista di oggetti (array).")
         
         elif filename.endswith(".csv"):
-            # Leggiamo il CSV convertendolo in una lista di dizionari
+            # CSV convertendo in una lista di dizionari
             reader = csv.DictReader(io.StringIO(text))
             dati_estratti = [row for row in reader]
             
@@ -328,14 +326,14 @@ async def upload_portfolio_file(
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Errore nella lettura del file: {str(e)}")
 
-    # --- FASE 6C: VALIDAZIONE ---
+    #VALIDAZIONE 
     azioni_valide = []
     
     if len(dati_estratti) == 0:
         raise HTTPException(status_code=400, detail="Il file è vuoto.")
 
     for riga in dati_estratti:
-        # Standardizziamo le chiavi (es. " Ticker " diventa "ticker")
+        #Standardizziamo le chiavi 
         riga_pulita = {k.strip().lower(): str(v).strip() for k, v in riga.items() if k}
         
         if "ticker" not in riga_pulita or "quantita" not in riga_pulita or "prezzo_acquisto" not in riga_pulita:
@@ -360,26 +358,26 @@ async def upload_portfolio_file(
                 detail=f"Dati non validi per '{riga_pulita.get('ticker', 'Sconosciuto')}'. Le quantità devono essere > 0 e i prezzi >= 0."
             )
 
-   # ... codice precedente (Fase 6B e 6C) ...
 
-    # --- FASE 6D: SALVATAGGIO NEL DATABASE ---
+
+    #SALVATAGGIO NEL DATABASE 
     azioni_aggiunte = 0
     azioni_aggiornate = 0
 
     for dati in azioni_valide:
-        # Controlliamo se l'azione esiste già in questo portafoglio
+        #Controll se l'azione esiste già in questo portafoglio
         stock_esistente = db.query(Stock).filter(
             Stock.portfolio_id == portfolio.id,
             Stock.ticker == dati["ticker"]
         ).first()
 
         if stock_esistente:
-            # Se esiste, la AGGIORNIAMO con i nuovi dati del file
+            #Se esiste, la AGGIORNIAMO con i nuovi dati del file
             stock_esistente.quantita = dati["quantita"]
             stock_esistente.prezzo_acquisto = dati["prezzo_acquisto"]
             azioni_aggiornate += 1
         else:
-            # Se non esiste, CREIAMO una nuova riga nel DB
+            #Se non esiste, CREIAMO una nuova riga nel DB
             nuovo_stock = Stock(
                 portfolio_id=portfolio.id,
                 ticker=dati["ticker"],
@@ -389,14 +387,14 @@ async def upload_portfolio_file(
             db.add(nuovo_stock)
             azioni_aggiunte += 1
 
-    # Salviamo definitivamente le modifiche nel database
+    # Salviamo definitivamente le modifiche nel db
     try:
         db.commit()
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Errore durante il salvataggio nel database: {str(e)}")
 
-    # 4. Risposta finale di successo
+    #Risposta finale 
     return {
         "message": "Upload completato con successo!",
         "azioni_aggiunte_nuove": azioni_aggiunte,

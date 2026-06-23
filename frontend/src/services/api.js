@@ -19,4 +19,31 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+
+//Interceptor Token Scaduti
+api.interceptors.response.use(
+    (response) => {
+        // Se tutto ok
+        return response;
+    },
+    (error) => {
+        //Se c'è  errore 
+        if (error.response && error.response.status === 401) {
+            console.warn("Token scaduto o non valido. Disconnessione automatica...");
+            
+            //Cancella il vecchio 
+            localStorage.removeItem("token");
+            
+            //Cancella la memoria 
+            localStorage.removeItem("activePortfolioId");
+            
+            //rimandandolo al login
+            window.location.href = "/login";
+        }
+        
+    
+        return Promise.reject(error);
+    }
+);
+
 export default api;

@@ -58,5 +58,29 @@ export const financeApi = {
             },
         });
         return response.data;
+    },
+
+    getPortfolioInsights: async (id) => {
+        const token = localStorage.getItem("token");
+        const response = await axios.get(`${API_URL}/ai/portfolio/${id}/insights`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        return response.data;
+    },
+
+    // 2. Analisi del singolo titolo
+    getStockAnalysis: async (ticker) => {
+        const token = localStorage.getItem("token");
+        const response = await axios.get(`${API_URL}/ai/stock/${ticker}/analysis`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        return response.data;
     }
+
+
+    
 };

@@ -8,7 +8,8 @@ function UploadPage() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ tipo: "", messaggio: "" });
 
-  const PORTFOLIO_TEST_ID = 2;
+  //LEGGIAMO L'ID DINAMICO
+  const activePortfolioId = localStorage.getItem("activePortfolioId");
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files?.[0] || null;
@@ -17,11 +18,12 @@ function UploadPage() {
   };
 
   const handleUpload = async () => {
+    if (!activePortfolioId) {
+        setStatus({ tipo: "errore", messaggio: "Seleziona un portafoglio dal menu in alto prima di caricare." });
+        return;
+    }
     if (!file) {
-      setStatus({
-        tipo: "errore",
-        messaggio: "Per favore, seleziona un file CSV o JSON.",
-      });
+      setStatus({ tipo: "errore", messaggio: "Per favore, seleziona un file CSV o JSON." });
       return;
     }
 
@@ -29,7 +31,8 @@ function UploadPage() {
     setStatus({ tipo: "", messaggio: "" });
 
     try {
-      const risultato = await financeApi.uploadPortfolioFile(PORTFOLIO_TEST_ID, file);
+      // USIAMO L'ID DINAMICO
+      const risultato = await financeApi.uploadPortfolioFile(activePortfolioId, file);
 
       setStatus({
         tipo: "successo",
@@ -41,13 +44,8 @@ function UploadPage() {
       if (input) input.value = "";
     } catch (error) {
       console.error("Errore upload:", error);
-      const erroreServer =
-        error.response?.data?.detail || "Errore sconosciuto durante l'upload.";
-
-      setStatus({
-        tipo: "errore",
-        messaggio: `Errore: ${erroreServer}`,
-      });
+      const erroreServer = error.response?.data?.detail || "Errore sconosciuto durante l'upload.";
+      setStatus({ tipo: "errore", messaggio: `Errore: ${erroreServer}` });
     } finally {
       setLoading(false);
     }
@@ -58,10 +56,10 @@ function UploadPage() {
       <section className="upload-page">
         <div className="upload-page__header">
           <span className="upload-page__eyebrow">Portfolio import</span>
-          <h1 className="upload-page__title">Importa dati</h1>
+          <h1 className="upload-page__title">Importa dati nel Portafoglio #{activePortfolioId || '?'}</h1>
           <p className="upload-page__description">
             Carica un file <strong>.csv</strong> o <strong>.json</strong> per aggiornare
-            le posizioni del tuo portafoglio in modo rapido e sicuro.
+            le posizioni in modo rapido.
           </p>
         </div>
 
@@ -95,7 +93,7 @@ function UploadPage() {
 
               <button
                 onClick={handleUpload}
-                disabled={!file || loading}
+                disabled={!file || loading || !activePortfolioId}
                 className="upload-button"
               >
                 {loading ? "Caricamento in corso..." : "Carica file"}
@@ -104,9 +102,7 @@ function UploadPage() {
               {status.messaggio && (
                 <div
                   className={`upload-alert ${
-                    status.tipo === "successo"
-                      ? "upload-alert--success"
-                      : "upload-alert--error"
+                    status.tipo === "successo" ? "upload-alert--success" : "upload-alert--error"
                   }`}
                 >
                   {status.messaggio}
@@ -119,12 +115,11 @@ function UploadPage() {
             <div className="upload-rules__badge">Regole</div>
             <h3 className="upload-rules__title">Formato richiesto</h3>
             <p className="upload-rules__text">
-              Il file deve rispettare una struttura minima per essere elaborato correttamente.
+              Il file deve rispettare una struttura minima per essere elaborato.
             </p>
-
             <ul className="upload-rules__list">
               <li>Colonne richieste: ticker, quantita, prezzo_acquisto.</li>
-              <li>I ticker devono essere validi, ad esempio AAPL, MSFT o GOOGL.</li>
+              <li>I ticker devono essere validi, ad esempio AAPL o MSFT.</li>
               <li>Le quantità devono essere maggiori di zero.</li>
               <li>I prezzi di acquisto devono essere valori numerici validi.</li>
             </ul>

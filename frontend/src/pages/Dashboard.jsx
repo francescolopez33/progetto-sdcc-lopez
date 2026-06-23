@@ -13,7 +13,8 @@ function Dashboard() {
   const [portfolioDati, setPortfolioDati] = useState(null);
   const [erroreFinanza, setErroreFinanza] = useState(null);
 
-  const PORTFOLIO_TEST_ID = 2;
+  // LEGGIAMO L'ID DINAMICO DAL LOCALSTORAGE (Nessun ID fisso!)
+  const activePortfolioId = localStorage.getItem("activePortfolioId");
 
   useEffect(() => {
     const caricaDatiDashboard = async () => {
@@ -25,7 +26,12 @@ function Dashboard() {
       }
 
       try {
-        const datiFinanza = await financeApi.getProfitLoss(PORTFOLIO_TEST_ID);
+        if (!activePortfolioId) {
+            setErroreFinanza("Nessun portafoglio selezionato. Creane uno nella pagina Portfolio.");
+            return;
+        }
+        // USIAMO L'ID DINAMICO NELLA CHIAMATA API
+        const datiFinanza = await financeApi.getProfitLoss(activePortfolioId);
         setPortfolioDati(datiFinanza);
       } catch (error) {
         console.error("Errore finanza:", error);
@@ -34,7 +40,7 @@ function Dashboard() {
     };
 
     caricaDatiDashboard();
-  }, []);
+  }, [activePortfolioId]); // Aggiungiamo activePortfolioId nelle dipendenze
 
   const bestAsset = useMemo(() => {
     if (!portfolioDati?.analisi_dettagliata_asset?.length) return null;
@@ -58,7 +64,7 @@ function Dashboard() {
             <span className="dashboard-page__eyebrow">Overview</span>
             <h1 className="dashboard-page__title">Dashboard</h1>
             <p className="dashboard-page__description">
-              Panoramica del tuo portafoglio principale, con andamento di mercato e dettaglio delle posizioni.
+              Panoramica del tuo portafoglio, con andamento di mercato e dettaglio delle posizioni.
             </p>
           </div>
 

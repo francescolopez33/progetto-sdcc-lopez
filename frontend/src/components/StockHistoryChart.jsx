@@ -59,7 +59,7 @@ function StockHistoryChart({ ticker }) {
         Andamento {ticker} (ultimo mese)
       </h3>
 
-      <div className="analytics-chart-card__body">
+      <div className="analytics-chart-card__body analytics-chart-card__body--large">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={datiGrafico}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e9eef5" />

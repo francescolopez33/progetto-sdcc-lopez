@@ -6,7 +6,8 @@ import UploadPage from "./pages/UploadPage";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import ProtectedRoute from "./components/ProtectedRoute"; // <-- Importiamo il buttafuori
+import AiInsightsPage from "./pages/AiInsightsPage";
+import ProtectedRoute from "./components/ProtectedRoute"; 
 
 function App() {
   return (
@@ -42,6 +43,11 @@ function App() {
         <Route 
           path="/analytics" 
           element={ <ProtectedRoute> <AnalyticsPage /> </ProtectedRoute> } 
+        />
+
+        <Route 
+          path="/ai-insights" 
+          element={ <ProtectedRoute> <AiInsightsPage /> </ProtectedRoute> } 
         />
 
       </Routes>
