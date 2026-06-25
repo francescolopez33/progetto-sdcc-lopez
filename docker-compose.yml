@@ -1,0 +1,48 @@
+
+
+services:
+  # IL CONTAINER DEL DATABASE
+  db:
+    image: postgres:15-alpine
+    container_name: portfolio_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: portfolio_db
+    ports:
+      - "5432:5432" # Espone la porta 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Salva i dati in modo permanente!
+
+  # IL CONTAINER DEL BACKEND
+  backend:
+    build: ./backend
+    container_name: portfolio_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    env_file:
+      - ./backend/.env
+    environment:
+      #Sostituiamo 'localhost' con 'db' per farli parlare tra loro
+      - DATABASE_URL=postgresql://postgres:admin123@db:5432/portfolio_db
+
+# IL CONTAINER DEL FRONTEND (REACT / VITE)
+  frontend:
+    build: ./frontend
+    container_name: portfolio_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
+
+
+# Dicono a Docker di creare effettivamente il volume per salvare i dati
+volumes:
+  postgres_data:
