@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from datetime import date
 
 
 class StockCreate(BaseModel):
@@ -11,6 +12,12 @@ class StockCreate(BaseModel):
 
     portfolio_id: int
 
+    data_acquisto: date | None = None
+
+    settore: str | None = None
+
+    mercato: str | None = None
+
 
 class StockUpdate(BaseModel):
 
@@ -19,6 +26,12 @@ class StockUpdate(BaseModel):
     quantita: float
 
     prezzo_acquisto: float
+
+    data_acquisto: date | None = None
+
+    settore: str | None = None
+
+    mercato: str | None = None
 
 
 class StockResponse(BaseModel):
@@ -32,6 +45,12 @@ class StockResponse(BaseModel):
     prezzo_acquisto: float
 
     portfolio_id: int
+
+    data_acquisto: date | None = None
+
+    settore: str | None = None
+
+    mercato: str | None = None
 
     class Config:
         from_attributes = True

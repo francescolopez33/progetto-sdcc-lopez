@@ -1,4 +1,4 @@
-from sqlalchemy import Column,Integer,String,Float,ForeignKey
+from sqlalchemy import Column,Integer,String,Float,ForeignKey, Date
 from sqlalchemy.orm import relationship
 
 from app.database.db import Base
@@ -45,4 +45,21 @@ class Stock(Base):
     portfolio = relationship(
         "Portfolio",
         back_populates="stocks"
+    )
+
+    
+
+    data_acquisto = Column(
+        Date,
+        nullable=True
+    )
+
+    settore = Column(
+        String,
+        nullable=True
+    )
+
+    mercato = Column(
+        String,
+        nullable=True
     )

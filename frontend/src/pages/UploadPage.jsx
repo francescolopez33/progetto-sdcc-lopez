@@ -4,13 +4,26 @@ import { financeApi } from "../services/financeApi";
 import "./UploadPage.css";
 
 function UploadPage() {
-  const [file, setFile] = useState(null);
+  // Stati Generali
+  const [activeTab, setActiveTab] = useState("file"); // 'file' o 'manual'
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ tipo: "", messaggio: "" });
-
-  //LEGGIAMO L'ID DINAMICO
   const activePortfolioId = localStorage.getItem("activePortfolioId");
 
+  // Stati per Upload File
+  const [file, setFile] = useState(null);
+
+  // Stati per Inserimento Manuale
+  const [manualData, setManualData] = useState({
+    ticker: "",
+    quantita: "",
+    prezzo_acquisto: "",
+    data_acquisto: "",
+    settore: "",
+    mercato: ""
+  });
+
+  // --- LOGICA FILE UPLOAD ---
   const handleFileChange = (e) => {
     const selectedFile = e.target.files?.[0] || null;
     setFile(selectedFile);
@@ -18,34 +31,50 @@ function UploadPage() {
   };
 
   const handleUpload = async () => {
-    if (!activePortfolioId) {
-        setStatus({ tipo: "errore", messaggio: "Seleziona un portafoglio dal menu in alto prima di caricare." });
-        return;
-    }
-    if (!file) {
-      setStatus({ tipo: "errore", messaggio: "Per favore, seleziona un file CSV o JSON." });
-      return;
-    }
+    if (!activePortfolioId) return setStatus({ tipo: "errore", messaggio: "Seleziona un portafoglio in alto." });
+    if (!file) return setStatus({ tipo: "errore", messaggio: "Seleziona un file CSV o JSON." });
 
     setLoading(true);
-    setStatus({ tipo: "", messaggio: "" });
-
     try {
-      // USIAMO L'ID DINAMICO
       const risultato = await financeApi.uploadPortfolioFile(activePortfolioId, file);
-
-      setStatus({
-        tipo: "successo",
-        messaggio: `${risultato.message} (Aggiunte: ${risultato.azioni_aggiunte_nuove}, Aggiornate: ${risultato.azioni_aggiornate})`,
-      });
-
+      setStatus({ tipo: "successo", messaggio: `${risultato.message} (Aggiunte: ${risultato.azioni_aggiunte_nuove})` });
       setFile(null);
-      const input = document.getElementById("fileInput");
-      if (input) input.value = "";
     } catch (error) {
-      console.error("Errore upload:", error);
-      const erroreServer = error.response?.data?.detail || "Errore sconosciuto durante l'upload.";
-      setStatus({ tipo: "errore", messaggio: `Errore: ${erroreServer}` });
+      setStatus({ tipo: "errore", messaggio: `Errore: ${error.response?.data?.detail || "Sconosciuto"}` });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // --- LOGICA INSERIMENTO MANUALE ---
+  const handleManualInputChange = (e) => {
+    const { name, value } = e.target;
+    setManualData({ ...manualData, [name]: value });
+  };
+
+  const handleManualSubmit = async (e) => {
+    e.preventDefault();
+    if (!activePortfolioId) return setStatus({ tipo: "errore", messaggio: "Seleziona un portafoglio in alto." });
+    
+    // Preparazione Dati (converte i numeri)
+    const payload = {
+        ticker: manualData.ticker,
+        quantita: parseFloat(manualData.quantita),
+        prezzo_acquisto: parseFloat(manualData.prezzo_acquisto),
+        portfolio_id: parseInt(activePortfolioId),
+        data_acquisto: manualData.data_acquisto || null,
+        settore: manualData.settore || null,
+        mercato: manualData.mercato || null
+    };
+
+    setLoading(true);
+    try {
+      const risultato = await financeApi.addManualStock(activePortfolioId, payload);
+      setStatus({ tipo: "successo", messaggio: risultato.message });
+      // Resetta il form
+      setManualData({ticker: "", quantita: "", prezzo_acquisto: "", data_acquisto: "", settore: "", mercato: ""});
+    } catch (error) {
+      setStatus({ tipo: "errore", messaggio: `Errore: ${error.response?.data?.detail || "Sconosciuto"}` });
     } finally {
       setLoading(false);
     }
@@ -56,73 +85,92 @@ function UploadPage() {
       <section className="upload-page">
         <div className="upload-page__header">
           <span className="upload-page__eyebrow">Portfolio import</span>
-          <h1 className="upload-page__title">Importa dati nel Portafoglio #{activePortfolioId || '?'}</h1>
-          <p className="upload-page__description">
-            Carica un file <strong>.csv</strong> o <strong>.json</strong> per aggiornare
-            le posizioni in modo rapido.
-          </p>
+          <h1 className="upload-page__title">Aggiungi Dati al Portafoglio #{activePortfolioId || '?'}</h1>
+          
+          {/* TABS DI NAVIGAZIONE */}
+          <div className="upload-tabs">
+            <button 
+                className={`tab-btn ${activeTab === 'file' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('file'); setStatus({tipo:"", messaggio:""}); }}
+            >
+                Caricamento Massivo (CSV/JSON)
+            </button>
+            <button 
+                className={`tab-btn ${activeTab === 'manual' ? 'active' : ''}`}
+                onClick={() => { setActiveTab('manual'); setStatus({tipo:"", messaggio:""}); }}
+            >
+                Inserimento Manuale
+            </button>
+          </div>
         </div>
 
         <div className="upload-page__grid">
-          <div className="upload-card">
-            <div className="upload-card__icon">↑</div>
-
-            <div className="upload-card__content">
-              <h2 className="upload-card__title">Carica file portafoglio</h2>
-              <p className="upload-card__subtitle">
-                Supporto per file CSV e JSON con ticker, quantità e prezzo di acquisto.
-              </p>
-
-              <label htmlFor="fileInput" className="file-picker">
-                <div className="file-picker__main">
-                  <span className="file-picker__button">Scegli file</span>
-                  <span className="file-picker__name">
-                    {file ? file.name : "Nessun file selezionato"}
-                  </span>
+          {/* TAB 1: FILE UPLOAD */}
+          {activeTab === 'file' && (
+              <div className="upload-card">
+                <div className="upload-card__icon">↑</div>
+                <div className="upload-card__content">
+                  <h2 className="upload-card__title">Carica file portafoglio</h2>
+                  <p className="upload-card__subtitle">Supporto per CSV e JSON.</p>
+                  
+                  <label htmlFor="fileInput" className="file-picker">
+                    <div className="file-picker__main">
+                      <span className="file-picker__button">Scegli file</span>
+                      <span className="file-picker__name">{file ? file.name : "Nessun file selezionato"}</span>
+                    </div>
+                  </label>
+                  <input id="fileInput" type="file" accept=".csv,.json" onChange={handleFileChange} className="file-input-hidden" />
+                  
+                  <button onClick={handleUpload} disabled={!file || loading || !activePortfolioId} className="upload-button">
+                    {loading ? "Caricamento in corso..." : "Carica file"}
+                  </button>
                 </div>
-                <span className="file-picker__hint">Formati supportati: .csv, .json</span>
-              </label>
+              </div>
+          )}
 
-              <input
-                id="fileInput"
-                type="file"
-                accept=".csv,.json"
-                onChange={handleFileChange}
-                className="file-input-hidden"
-              />
+          {/* TAB 2: INSERIMENTO MANUALE */}
+          {activeTab === 'manual' && (
+             <div className="upload-card">
+                <div className="upload-card__icon">✎</div>
+                <div className="upload-card__content">
+                  <h2 className="upload-card__title">Inserisci Azione</h2>
+                  
+                  <form onSubmit={handleManualSubmit} className="manual-form">
+                    <div className="form-group-row">
+                        <input type="text" name="ticker" placeholder="Ticker (es. AAPL)" value={manualData.ticker} onChange={handleManualInputChange} required />
+                        <input type="number" name="quantita" placeholder="Quantità" step="0.01" min="0.01" value={manualData.quantita} onChange={handleManualInputChange} required />
+                        <input type="number" name="prezzo_acquisto" placeholder="Prezzo (USD)" step="0.01" min="0" value={manualData.prezzo_acquisto} onChange={handleManualInputChange} required />
+                    </div>
+                    
+                    <p className="form-hint">Campi Opzionali (Dettagli aggiuntivi):</p>
+                    <div className="form-group-row opzionali">
+                        <input type="date" name="data_acquisto" value={manualData.data_acquisto} onChange={handleManualInputChange} />
+                        <input type="text" name="settore" placeholder="Settore (es. Tech)" value={manualData.settore} onChange={handleManualInputChange} />
+                        <input type="text" name="mercato" placeholder="Mercato (es. NASDAQ)" value={manualData.mercato} onChange={handleManualInputChange} />
+                    </div>
+                    
+                    <button type="submit" disabled={loading || !activePortfolioId} className="upload-button">
+                        {loading ? "Salvataggio..." : "Aggiungi al Portafoglio"}
+                    </button>
+                  </form>
+                </div>
+             </div>
+          )}
 
-              <button
-                onClick={handleUpload}
-                disabled={!file || loading || !activePortfolioId}
-                className="upload-button"
-              >
-                {loading ? "Caricamento in corso..." : "Carica file"}
-              </button>
-
-              {status.messaggio && (
-                <div
-                  className={`upload-alert ${
-                    status.tipo === "successo" ? "upload-alert--success" : "upload-alert--error"
-                  }`}
-                >
+          {/* AREA REGOLE E ALERT */}
+          <aside className="upload-rules">
+            {status.messaggio && (
+                <div className={`upload-alert ${status.tipo === "successo" ? "upload-alert--success" : "upload-alert--error"}`} style={{marginBottom: '20px'}}>
                   {status.messaggio}
                 </div>
-              )}
-            </div>
-          </div>
-
-          <aside className="upload-rules">
-            <div className="upload-rules__badge">Regole</div>
-            <h3 className="upload-rules__title">Formato richiesto</h3>
-            <p className="upload-rules__text">
-              Il file deve rispettare una struttura minima per essere elaborato.
+            )}
+            
+            <div className="upload-rules__badge">Info</div>
+            <h3 className="upload-rules__title">Struttura Dati</h3>
+            <p className="upload-rules__text">Campi obbligatori: <strong>Ticker, Quantità, Prezzo</strong>.</p>
+            <p className="upload-rules__text" style={{marginTop: '10px'}}>
+              Campi aggiuntivi supportati : <strong>Data di Acquisto, Settore, Mercato</strong>.
             </p>
-            <ul className="upload-rules__list">
-              <li>Colonne richieste: ticker, quantita, prezzo_acquisto.</li>
-              <li>I ticker devono essere validi, ad esempio AAPL o MSFT.</li>
-              <li>Le quantità devono essere maggiori di zero.</li>
-              <li>I prezzi di acquisto devono essere valori numerici validi.</li>
-            </ul>
           </aside>
         </div>
       </section>

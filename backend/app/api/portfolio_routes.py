@@ -5,6 +5,12 @@ from app.database.db import SessionLocal
 from app.models.portfolio_models import Portfolio
 from app.models.user_model import User
 from app.models.stock_model import Stock
+from datetime import datetime
+from app.schemas.stock_schema import (
+    StockCreate,
+    StockUpdate,
+    StockResponse
+)
 import csv
 import json
 import io
@@ -347,17 +353,33 @@ async def upload_portfolio_file(
             if quantita <= 0 or prezzo_acquisto < 0:
                 raise ValueError
                 
+# LETTURA CAMPI OPZIONALI AGGIUNTI PER SODDISFARE LA TRACCIA
+            # 1. Data di acquisto (parsing da YYYY-MM-DD a oggetto Date)
+            data_acquisto_str = riga_pulita.get("data_acquisto")
+            data_acquisto_obj = None
+            if data_acquisto_str and data_acquisto_str != "None":
+                try:
+                    data_acquisto_obj = datetime.strptime(data_acquisto_str, "%Y-%m-%d").date()
+                except ValueError:
+                    pass # Se la data è malformata, la ignoriamo per non bloccare l'upload
+            
+            # 2. Settore e Mercato
+            settore = riga_pulita.get("settore")
+            mercato = riga_pulita.get("mercato")
+                
             azioni_valide.append({
                 "ticker": ticker,
                 "quantita": quantita,
-                "prezzo_acquisto": prezzo_acquisto
+                "prezzo_acquisto": prezzo_acquisto,
+                "data_acquisto": data_acquisto_obj,
+                "settore": settore if settore and settore != "None" else None,
+                "mercato": mercato if mercato and mercato != "None" else None
             })
         except ValueError:
             raise HTTPException(
                 status_code=400, 
-                detail=f"Dati non validi per '{riga_pulita.get('ticker', 'Sconosciuto')}'. Le quantità devono essere > 0 e i prezzi >= 0."
+                detail=f"Dati non validi per '{riga_pulita.get('ticker', 'Sconosciuto')}'. Controlla numeri e date."
             )
-
 
 
     #SALVATAGGIO NEL DATABASE 
@@ -375,6 +397,9 @@ async def upload_portfolio_file(
             #Se esiste, la AGGIORNIAMO con i nuovi dati del file
             stock_esistente.quantita = dati["quantita"]
             stock_esistente.prezzo_acquisto = dati["prezzo_acquisto"]
+            stock_esistente.data_acquisto = dati["data_acquisto"]
+            stock_esistente.settore = dati["settore"]
+            stock_esistente.mercato = dati["mercato"]
             azioni_aggiornate += 1
         else:
             #Se non esiste, CREIAMO una nuova riga nel DB
@@ -382,7 +407,10 @@ async def upload_portfolio_file(
                 portfolio_id=portfolio.id,
                 ticker=dati["ticker"],
                 quantita=dati["quantita"],
-                prezzo_acquisto=dati["prezzo_acquisto"]
+                prezzo_acquisto=dati["prezzo_acquisto"],
+                data_acquisto=dati["data_acquisto"],
+                settore=dati["settore"],
+                mercato=dati["mercato"]
             )
             db.add(nuovo_stock)
             azioni_aggiunte += 1
@@ -402,3 +430,50 @@ async def upload_portfolio_file(
         "totale_azioni_valide": len(azioni_valide)
     
     }
+
+
+@router.post("/{portfolio_id}/stocks")
+def aggiungi_azione_manuale(
+        portfolio_id: int,
+        dati_azione: StockCreate, # Usa lo schema che hai aggiornato prima!
+        utente: User = Depends(get_current_user),
+        db: Session = Depends(get_db)
+):
+    # Verifica che il portafoglio esista e appartenga all'utente
+    portfolio = db.query(Portfolio).filter(
+        Portfolio.id == portfolio_id,
+        Portfolio.user_id == utente.id
+    ).first()
+
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio non trovato o accesso negato.")
+        
+    # Controlla se l'azione esiste già per aggiornarla, altrimenti la crea
+    stock_esistente = db.query(Stock).filter(
+        Stock.portfolio_id == portfolio.id,
+        Stock.ticker == dati_azione.ticker.upper()
+    ).first()
+
+    if stock_esistente:
+        stock_esistente.quantita += dati_azione.quantita # Aggiungiamo alla quantità esistente
+        # Calcolo del nuovo prezzo medio di carico (semplificato)
+        stock_esistente.prezzo_acquisto = ((stock_esistente.prezzo_acquisto * (stock_esistente.quantita - dati_azione.quantita)) + (dati_azione.prezzo_acquisto * dati_azione.quantita)) / stock_esistente.quantita
+        
+        # Aggiorna i campi opzionali se forniti
+        if dati_azione.data_acquisto: stock_esistente.data_acquisto = dati_azione.data_acquisto
+        if dati_azione.settore: stock_esistente.settore = dati_azione.settore
+        if dati_azione.mercato: stock_esistente.mercato = dati_azione.mercato
+    else:
+        nuovo_stock = Stock(
+            portfolio_id=portfolio.id,
+            ticker=dati_azione.ticker.upper(),
+            quantita=dati_azione.quantita,
+            prezzo_acquisto=dati_azione.prezzo_acquisto,
+            data_acquisto=dati_azione.data_acquisto,
+            settore=dati_azione.settore,
+            mercato=dati_azione.mercato
+        )
+        db.add(nuovo_stock)
+
+    db.commit()
+    return {"message": f"Azione {dati_azione.ticker.upper()} inserita manualmente con successo."}

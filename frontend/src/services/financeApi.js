@@ -79,8 +79,18 @@ export const financeApi = {
             }
         });
         return response.data;
-    }
+    },
 
-
+    // Aggiungi un singolo titolo manualmente
+    addManualStock: async (portfolioId, stockData) => {
+        const token = localStorage.getItem("token");
+        const response = await axios.post(`${API_URL}/portfolio/${portfolioId}/stocks`, stockData, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+        return response.data;
+    },
     
 };
