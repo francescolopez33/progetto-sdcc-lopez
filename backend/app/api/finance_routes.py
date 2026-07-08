@@ -39,11 +39,11 @@ def prezzo_live(ticker: str):
 @router.get("/history/{ticker}")
 def storico_prezzi(ticker: str, period: str = "1mo"):
  
-    #Recupera l'array storico dei prezzi. Il parametro 'period' è opzionale, di default vale '1mo'.
+    #Recupera l'array storico dei prezzi. 
    
     risultato = ottieni_storico(ticker, period)
     if not risultato["valido"]:
         raise HTTPException(status_code=400, detail=risultato["errore"])
         
-    #restituisce direttamente l'array JSON coi dati
+    #restituisce direttamente l'array JSON con i dati
     return risultato["dati"]

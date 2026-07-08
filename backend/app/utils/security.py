@@ -26,14 +26,14 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 60))
 
 
 def genera_hash_password(password: str):
-    #Trasforma password normale in password hashata.
+    #Trasforma password normale in password hashata
 
     return pwd_context.hash(password)
 
 
 
 def verifica_password(password_normale, password_hashata):
-    #Controlla se password inserita coincide con quella salvata nel DB.
+    #Controlla se password inserita coincide con quella salvata nel DB
 
     return pwd_context.verify(
         password_normale,

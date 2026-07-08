@@ -11,7 +11,7 @@ function AnalyticsPage() {
   const [errore, setErrore] = useState(null);
   const [selectedTicker, setSelectedTicker] = useState("");
 
-  // Recuperiamo l'ID del portafoglio attivo dal localStorage
+  //Recupera ID portafoglio attivo dal localStorage
   const activePortfolioId = localStorage.getItem("activePortfolioId");
 
   useEffect(() => {
@@ -25,11 +25,11 @@ function AnalyticsPage() {
       try {
         setLoading(true);
         setErrore(null);
-        // Recuperiamo i dati di calcolo profit/loss complessi
+        //Recupera dati di calcolo profit/loss 
         const data = await financeApi.getProfitLoss(activePortfolioId);
         setPortfolioDati(data);
         
-        // Impostiamo di default il primo ticker disponibile per il grafico storico
+        //Imposta di default il primo ticker disponibile per il grafico storico
         if (data?.analisi_dettagliata_asset?.length > 0) {
           setSelectedTicker(data.analisi_dettagliata_asset[0].ticker);
         }
@@ -48,7 +48,7 @@ function AnalyticsPage() {
     return (
       <Layout>
         <div style={{ padding: "40px", textAlign: "center", color: "#64748b", fontWeight: "600" }}>
-          🔄 Elaborazione metriche e analisi di mercato in corso...
+           Elaborazione metriche e analisi di mercato in corso...
         </div>
       </Layout>
     );
@@ -58,7 +58,7 @@ function AnalyticsPage() {
     return (
       <Layout>
         <div style={{ padding: "30px", margin: "20px", backgroundColor: "#fff1f2", color: "#e11d48", borderRadius: "12px", border: "1px solid #fecdd3", fontWeight: "700" }}>
-          ❌ {errore}
+           {errore}
         </div>
       </Layout>
     );

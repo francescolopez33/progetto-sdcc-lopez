@@ -4,16 +4,16 @@ import { financeApi } from "../services/financeApi";
 import "./UploadPage.css";
 
 function UploadPage() {
-  // Stati Generali
+  //Stati gen
   const [activeTab, setActiveTab] = useState("file"); // 'file' o 'manual'
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ tipo: "", messaggio: "" });
   const activePortfolioId = localStorage.getItem("activePortfolioId");
 
-  // Stati per Upload File
+  //Stati per Upload 
   const [file, setFile] = useState(null);
 
-  // Stati per Inserimento Manuale
+  //Stati Inserimento Manuale
   const [manualData, setManualData] = useState({
     ticker: "",
     quantita: "",
@@ -23,7 +23,7 @@ function UploadPage() {
     mercato: ""
   });
 
-  // --- LOGICA FILE UPLOAD ---
+  //LOGICA FILE UPLOAD 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files?.[0] || null;
     setFile(selectedFile);
@@ -46,7 +46,7 @@ function UploadPage() {
     }
   };
 
-  // --- LOGICA INSERIMENTO MANUALE ---
+  //INSERIMENTO MANUALE
   const handleManualInputChange = (e) => {
     const { name, value } = e.target;
     setManualData({ ...manualData, [name]: value });
@@ -56,7 +56,7 @@ function UploadPage() {
     e.preventDefault();
     if (!activePortfolioId) return setStatus({ tipo: "errore", messaggio: "Seleziona un portafoglio in alto." });
     
-    // Preparazione Dati (converte i numeri)
+    //converte i numeri
     const payload = {
         ticker: manualData.ticker,
         quantita: parseFloat(manualData.quantita),
@@ -71,7 +71,7 @@ function UploadPage() {
     try {
       const risultato = await financeApi.addManualStock(activePortfolioId, payload);
       setStatus({ tipo: "successo", messaggio: risultato.message });
-      // Resetta il form
+      //Reset del form
       setManualData({ticker: "", quantita: "", prezzo_acquisto: "", data_acquisto: "", settore: "", mercato: ""});
     } catch (error) {
       setStatus({ tipo: "errore", messaggio: `Errore: ${error.response?.data?.detail || "Sconosciuto"}` });
@@ -87,7 +87,7 @@ function UploadPage() {
           <span className="upload-page__eyebrow">Portfolio import</span>
           <h1 className="upload-page__title">Aggiungi Dati al Portafoglio #{activePortfolioId || '?'}</h1>
           
-          {/* TABS DI NAVIGAZIONE */}
+          {/*NAVIGAZIONE*/}
           <div className="upload-tabs">
             <button 
                 className={`tab-btn ${activeTab === 'file' ? 'active' : ''}`}
@@ -105,7 +105,7 @@ function UploadPage() {
         </div>
 
         <div className="upload-page__grid">
-          {/* TAB 1: FILE UPLOAD */}
+          {/*FILE UPLOAD*/}
           {activeTab === 'file' && (
               <div className="upload-card">
                 <div className="upload-card__icon">↑</div>
@@ -128,7 +128,7 @@ function UploadPage() {
               </div>
           )}
 
-          {/* TAB 2: INSERIMENTO MANUALE */}
+          {/*INSERIMENTO MANUALE*/}
           {activeTab === 'manual' && (
              <div className="upload-card">
                 <div className="upload-card__icon">✎</div>
@@ -157,7 +157,7 @@ function UploadPage() {
              </div>
           )}
 
-          {/* AREA REGOLE E ALERT */}
+          {/*REGOLE*/}
           <aside className="upload-rules">
             {status.messaggio && (
                 <div className={`upload-alert ${status.tipo === "successo" ? "upload-alert--success" : "upload-alert--error"}`} style={{marginBottom: '20px'}}>

@@ -17,5 +17,7 @@ COPY . .
 EXPOSE 5173
 
 # 7. Avvia il server di sviluppo di Vite.
-# NOTA CRUCIALE: "-- --host" serve a dire a Vite di accettare connessioni da fuori dal container!
+
 CMD ["npm", "run", "dev", "--", "--host"]
+
+

@@ -18,3 +18,7 @@ EXPOSE 8000
 
 # 7. Il comando per avviare il server quando il container si accende
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+
+

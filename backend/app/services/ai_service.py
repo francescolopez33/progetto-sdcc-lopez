@@ -76,10 +76,10 @@ def genera_portfolio_insights(dati_portfolio: dict) -> dict:
     try:
         
         response = client.models.generate_content(
-            model='gemini-1.5-flash', # o 2.5-flash se preferisci
+            model='gemini-1.5-flash', # o 2.5-flash 
             contents=prompt,
             config={
-                "response_mime_type": "application/json", # <-- Magia per avere un JSON perfetto
+                "response_mime_type": "application/json", # <-- per avere un JSON 
             }
         )
         # Convertiamo la risposta testuale di Gemini in un vero dizionario Python

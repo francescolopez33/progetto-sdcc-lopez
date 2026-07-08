@@ -1,7 +1,7 @@
 
 
 services:
-  # IL CONTAINER DEL DATABASE
+  #IL CONTAINER DEL DATABASE
   db:
     image: postgres:15-alpine
     container_name: portfolio_db
@@ -11,9 +11,9 @@ services:
       POSTGRES_PASSWORD: admin123
       POSTGRES_DB: portfolio_db
     ports:
-      - "5432:5432" # Espone la porta 
+      - "5432:5432" #Espone la porta 
     volumes:
-      - postgres_data:/var/lib/postgresql/data # Salva i dati in modo permanente!
+      - postgres_data:/var/lib/postgresql/data #Salva i dati in modo permanente
 
   # IL CONTAINER DEL BACKEND
   backend:

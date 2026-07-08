@@ -45,7 +45,7 @@ export const financeApi = {
 
     //funzione per l'Upload
     uploadPortfolioFile: async (id, file) => {
-        //FormData necessario per inviare file binari tramite HTTP
+        //FormData per inviare file binari tramite HTTP
         const formData = new FormData();
         formData.append("file", file);
 
@@ -70,7 +70,7 @@ export const financeApi = {
         return response.data;
     },
 
-    // 2. Analisi del singolo titolo
+    //analisi singolo titolo
     getStockAnalysis: async (ticker) => {
         const token = localStorage.getItem("token");
         const response = await axios.get(`${API_URL}/ai/stock/${ticker}/analysis`, {
@@ -81,7 +81,7 @@ export const financeApi = {
         return response.data;
     },
 
-    // Aggiungi un singolo titolo manualmente
+    //Aggiungi titolo manualmente
     addManualStock: async (portfolioId, stockData) => {
         const token = localStorage.getItem("token");
         const response = await axios.post(`${API_URL}/portfolio/${portfolioId}/stocks`, stockData, {

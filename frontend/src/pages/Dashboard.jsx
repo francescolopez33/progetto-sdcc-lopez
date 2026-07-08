@@ -13,7 +13,7 @@ function Dashboard() {
   const [portfolioDati, setPortfolioDati] = useState(null);
   const [erroreFinanza, setErroreFinanza] = useState(null);
 
-  // LEGGIAMO L'ID DINAMICO DAL LOCALSTORAGE (Nessun ID fisso!)
+  //LEGGE L'ID DINAMICO DAL LOCALSTORAGE 
   const activePortfolioId = localStorage.getItem("activePortfolioId");
 
   useEffect(() => {
@@ -30,7 +30,7 @@ function Dashboard() {
             setErroreFinanza("Nessun portafoglio selezionato. Creane uno nella pagina Portfolio.");
             return;
         }
-        // USIAMO L'ID DINAMICO NELLA CHIAMATA API
+        //USA ID DINAMICO X CHIAMATA API
         const datiFinanza = await financeApi.getProfitLoss(activePortfolioId);
         setPortfolioDati(datiFinanza);
       } catch (error) {
@@ -40,7 +40,7 @@ function Dashboard() {
     };
 
     caricaDatiDashboard();
-  }, [activePortfolioId]); // Aggiungiamo activePortfolioId nelle dipendenze
+  }, [activePortfolioId]); 
 
   const bestAsset = useMemo(() => {
     if (!portfolioDati?.analisi_dettagliata_asset?.length) return null;
