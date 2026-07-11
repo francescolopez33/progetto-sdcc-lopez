@@ -42,10 +42,7 @@ def get_db():
         db.close()
 
 
-@router.post(
-    "",
-    response_model=PortfolioResponse
-)
+@router.post( "",response_model=PortfolioResponse)
 def crea_portfolio(
         portfolio: PortfolioCreate,
         utente: User = Depends(get_current_user),
@@ -53,44 +50,32 @@ def crea_portfolio(
 ):
 
     nuovo_portfolio = Portfolio(
-
         name=portfolio.name,
-
         user_id=utente.id
     )
 
     db.add(nuovo_portfolio)
-
     db.commit()
-
     db.refresh(nuovo_portfolio)
-
     return nuovo_portfolio
 
 
 
-@router.get(
-    "",
-    response_model=list[PortfolioResponse]
-)
+@router.get("",response_model=list[PortfolioResponse])
 def lista_portfolio( #per avere la lista dei portfolio
         utente: User = Depends(get_current_user),
         db: Session = Depends(get_db)
 ):
 
     portfolios = db.query(Portfolio).filter(
-        Portfolio.user_id == utente.id
-    ).all()
+        Portfolio.user_id == utente.id).all()
 
     return portfolios
 
 
 
 #se si prova ad accedere ad un portafolio non personale=errore
-@router.get(
-    "/{portfolio_id}",
-    response_model=PortfolioResponse
-)
+@router.get("/{portfolio_id}",response_model=PortfolioResponse)
 def dettaglio_portfolio(
         portfolio_id: int,
         utente: User = Depends(get_current_user),
@@ -103,20 +88,13 @@ def dettaglio_portfolio(
     ).first()
 
     if portfolio is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Portfolio non trovato."
-        )
+        raise HTTPException(status_code=404,detail="Portfolio non trovato.")
 
     return portfolio
 
 
 #PER RINOMINARE UN PORTFOLIO
-@router.put(
-    "/{portfolio_id}",
-    response_model=PortfolioResponse
-)
+@router.put("/{portfolio_id}",response_model=PortfolioResponse)
 def modifica_portfolio(
         portfolio_id: int,
         dati: PortfolioUpdate,
@@ -131,15 +109,10 @@ def modifica_portfolio(
 
     if portfolio is None:
 
-        raise HTTPException(
-            status_code=404,
-            detail="Portfolio non trovato."
-        )
+        raise HTTPException(status_code=404,detail="Portfolio non trovato.")
 
     portfolio.name = dati.name
-
     db.commit()
-
     db.refresh(portfolio)
 
     return portfolio
@@ -161,30 +134,25 @@ def elimina_portfolio(
 
     if portfolio is None:
 
-        raise HTTPException(
-            status_code=404,
-            detail="Portfolio non trovato."
-        )
+        raise HTTPException(status_code=404,detail="Portfolio non trovato.")
 
     db.delete(portfolio)
-
     db.commit()
 
-    return {
-        "message": "Portfolio eliminato correttamente."
-    }
+    return {"message": "Portfolio eliminato correttamente."}
 
 
 
+#Valutazione del portf
 @router.get("/{id}/valuation")
 def calcola_valutazione_portafoglio(
     id: int, 
     utente: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """
-    Calcola il valore totale di mercato di un portafoglio sommando il valore di tutte le sue azioni.
-    """
+   
+    #Calcola il valore totale di mercato di un portafoglio sommando il valore di tutte le azioni
+
     #Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
     portafoglio = db.query(Portfolio).filter(
         Portfolio.id == id,
@@ -224,16 +192,17 @@ def calcola_valutazione_portafoglio(
     }
 
 
+#Profitto perdita
 @router.get("/{id}/profit-loss")
 def calcola_profitto_perdita_portafoglio(
     id: int, 
     utente: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """
-    Calcola il profitto/perdita (P&L) sia delle singole azioni sia complessivo del portafoglio
-    """
-    #Recupero il portafoglio CONTROLLANDO CHE SIA DELL'UTENTE LOGGATO
+    
+    #Calcola il profitto/perdita sia delle singole azioni sia complessivo del port
+    
+    #Recupero il portafoglio controllando se è utente loggat
     portafoglio = db.query(Portfolio).filter(
         Portfolio.id == id,
         Portfolio.user_id == utente.id 
@@ -288,6 +257,7 @@ def calcola_profitto_perdita_portafoglio(
         "analisi_dettagliata_asset": breakdown_azioni
     }
 
+#upload
 @router.post("/{portfolio_id}/upload")
 async def upload_portfolio_file(
         portfolio_id: int,
@@ -332,14 +302,14 @@ async def upload_portfolio_file(
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Errore nella lettura del file: {str(e)}")
 
-    #VALIDAZIONE 
+    #validazione 
     azioni_valide = []
     
     if len(dati_estratti) == 0:
         raise HTTPException(status_code=400, detail="Il file è vuoto.")
 
     for riga in dati_estratti:
-        #Standardizziamo le chiavi 
+        #Standardizza le chiavi 
         riga_pulita = {k.strip().lower(): str(v).strip() for k, v in riga.items() if k}
         
         if "ticker" not in riga_pulita or "quantita" not in riga_pulita or "prezzo_acquisto" not in riga_pulita:
@@ -353,17 +323,17 @@ async def upload_portfolio_file(
             if quantita <= 0 or prezzo_acquisto < 0:
                 raise ValueError
                 
-# LETTURA CAMPI OPZIONALI AGGIUNTI PER SODDISFARE LA TRACCIA
-            # 1. Data di acquisto (parsing da YYYY-MM-DD a oggetto Date)
+#lettura dei campi opzionali se ci sono
+            #Data di acquisto (da YYYY-MM-DD a oggetto Date)
             data_acquisto_str = riga_pulita.get("data_acquisto")
             data_acquisto_obj = None
             if data_acquisto_str and data_acquisto_str != "None":
                 try:
                     data_acquisto_obj = datetime.strptime(data_acquisto_str, "%Y-%m-%d").date()
                 except ValueError:
-                    pass # Se la data è malformata, la ignoriamo per non bloccare l'upload
+                    pass # Se data è malformata ignora
             
-            # 2. Settore e Mercato
+            #Settore e Mercato
             settore = riga_pulita.get("settore")
             mercato = riga_pulita.get("mercato")
                 
@@ -382,12 +352,12 @@ async def upload_portfolio_file(
             )
 
 
-    #SALVATAGGIO NEL DATABASE 
+    #salvataggio nel db 
     azioni_aggiunte = 0
     azioni_aggiornate = 0
 
     for dati in azioni_valide:
-        #Controll se l'azione esiste già in questo portafoglio
+        #Controll se azione esiste già in questo portafoglio
         stock_esistente = db.query(Stock).filter(
             Stock.portfolio_id == portfolio.id,
             Stock.ticker == dati["ticker"]
@@ -402,7 +372,7 @@ async def upload_portfolio_file(
             stock_esistente.mercato = dati["mercato"]
             azioni_aggiornate += 1
         else:
-            #Se non esiste, CREIAMO una nuova riga nel DB
+            #Se non esiste crea una nuova riga nel DB
             nuovo_stock = Stock(
                 portfolio_id=portfolio.id,
                 ticker=dati["ticker"],
@@ -415,7 +385,7 @@ async def upload_portfolio_file(
             db.add(nuovo_stock)
             azioni_aggiunte += 1
 
-    # Salviamo definitivamente le modifiche nel db
+    #salvataggio definitivo delle modifiche
     try:
         db.commit()
     except Exception as e:
@@ -432,14 +402,15 @@ async def upload_portfolio_file(
     }
 
 
+#upload manuale della singola
 @router.post("/{portfolio_id}/stocks")
 def aggiungi_azione_manuale(
         portfolio_id: int,
-        dati_azione: StockCreate, # Usa lo schema che hai aggiornato prima!
+        dati_azione: StockCreate,
         utente: User = Depends(get_current_user),
         db: Session = Depends(get_db)
 ):
-    # Verifica che il portafoglio esista e appartenga all'utente
+    #Verifica che il portafoglio esista e appartenga a user
     portfolio = db.query(Portfolio).filter(
         Portfolio.id == portfolio_id,
         Portfolio.user_id == utente.id
@@ -448,18 +419,18 @@ def aggiungi_azione_manuale(
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio non trovato o accesso negato.")
         
-    # Controlla se l'azione esiste già per aggiornarla, altrimenti la crea
+    #Controllo se l'azione esiste già per aggiornarla, altrimenti crea
     stock_esistente = db.query(Stock).filter(
         Stock.portfolio_id == portfolio.id,
         Stock.ticker == dati_azione.ticker.upper()
     ).first()
 
     if stock_esistente:
-        stock_esistente.quantita += dati_azione.quantita # Aggiungiamo alla quantità esistente
-        # Calcolo del nuovo prezzo medio di carico (semplificato)
+        stock_esistente.quantita += dati_azione.quantita #Aggiunge alla quantità esistente
+        #Calcolo nuovo prezzo medio di carico 
         stock_esistente.prezzo_acquisto = ((stock_esistente.prezzo_acquisto * (stock_esistente.quantita - dati_azione.quantita)) + (dati_azione.prezzo_acquisto * dati_azione.quantita)) / stock_esistente.quantita
         
-        # Aggiorna i campi opzionali se forniti
+        #Aggiornamento dei campi opzionali se forniti
         if dati_azione.data_acquisto: stock_esistente.data_acquisto = dati_azione.data_acquisto
         if dati_azione.settore: stock_esistente.settore = dati_azione.settore
         if dati_azione.mercato: stock_esistente.mercato = dati_azione.mercato

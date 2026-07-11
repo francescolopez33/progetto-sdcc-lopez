@@ -92,12 +92,12 @@ function AnalyticsPage() {
             </p>
           </div>
         ) : (
-          /* AUMENTATO IL GAP A 48px PER DISTANZIARE MAGGIORMENTE LE DUE SEZIONI */
+          
           <div style={{ display: "flex", flexDirection: "column", gap: "48px" }}>
             
-            {/* SEZIONE 1: ALLOCAZIONE DETTAGLIATA (GRAFICO A TORTA) */}
+            {/*GRAFICO A TORTA */}
             <div className="card" style={{ padding: "24px", backgroundColor: "white", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
-              <h3 style={{ margin: "0 0 4px 0", color: "#0f172a", fontSize: "18px", fontWeight: "800" }}>📊 Bilanciamento e Peso delle Posizioni</h3>
+              <h3 style={{ margin: "0 0 4px 0", color: "#0f172a", fontSize: "18px", fontWeight: "800" }}>Bilanciamento e Peso delle Posizioni</h3>
               <p style={{ margin: "0 0 24px 0", color: "#64748b", fontSize: "14px" }}>
                 Rappresentazione percentuale della quota occupata da ciascun investimento sul valore totale di mercato.
               </p>
@@ -106,11 +106,11 @@ function AnalyticsPage() {
               </div>
             </div>
 
-            {/* SEZIONE 2: TREND STORICI CON SELETTORE DINAMICO */}
+            {}
             <div className="card" style={{ padding: "24px", backgroundColor: "white", borderRadius: "16px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px", marginBottom: "24px" }}>
                 <div>
-                  <h3 style={{ margin: "0 0 4px 0", color: "#0f172a", fontSize: "18px", fontWeight: "800" }}>📈 Monitoraggio Storico dell'Asset</h3>
+                  <h3 style={{ margin: "0 0 4px 0", color: "#0f172a", fontSize: "18px", fontWeight: "800" }}>Monitoraggio Storico dell'Asset</h3>
                   <p style={{ margin: 0, color: "#64748b", fontSize: "14px" }}>
                     Esplora l'evoluzione e i prezzi di chiusura dell'ultimo mese per i singoli titoli presenti nelle tue posizioni.
                   </p>
@@ -130,7 +130,7 @@ function AnalyticsPage() {
                 </select>
               </div>
 
-              {/* ABBIAMO AGGIUNTO IL CONTENITORE DEDICATO E LA CHIAVE DINAMICA PER SBLOCCARE RECHARTS */}
+              {}
               <div style={{ width: "100%", height: "350px", display: "block", position: "relative" }}>
                 {selectedTicker && (
                   <StockHistoryChart 

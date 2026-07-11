@@ -41,7 +41,7 @@ def get_ai_portfolio_insights(
     
     return {
         "portfolio_id": id,
-        "insights": insights # <--  restituisce  blocco suddiviso!
+        "insights": insights #restituisce  blocco suddiviso
     }
 
 

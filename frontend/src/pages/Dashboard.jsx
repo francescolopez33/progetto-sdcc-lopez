@@ -71,7 +71,7 @@ function Dashboard() {
           {utente && (
             <div className="dashboard-welcome">
               <span className="dashboard-welcome__label">Account attivo</span>
-              <h3>Benvenuto {utente.username} 👋</h3>
+              <h3>Benvenuto {utente.username} </h3>
               <p>
                 Email: <strong>{utente.email}</strong>
               </p>
@@ -209,19 +209,6 @@ function Dashboard() {
         ) : (
           <div className="dashboard-feedback">Caricamento dati di mercato in corso...</div>
         )}
-
-        <section className="dashboard-shortcuts">
-          <div className="dashboard-shortcuts__header">
-            <h2>Scorciatoie</h2>
-            <p>Accessi rapidi alle sezioni principali della piattaforma.</p>
-          </div>
-
-          <div className="dashboard-shortcuts__grid">
-            <Card titolo="Portfolio" contenuto="Gestisci i tuoi portfolio finanziari." />
-            <Card titolo="Upload" contenuto="Importa file CSV o JSON." />
-            <Card titolo="Analytics" contenuto="Visualizza statistiche e grafici." />
-          </div>
-        </section>
       </section>
     </Layout>
   );

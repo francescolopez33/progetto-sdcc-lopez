@@ -27,7 +27,7 @@ def prezzo_live(ticker: str):
     risultato = ottieni_prezzo_live(ticker)
     
     if not risultato["valido"]:
-        #Usiamo 400 Bad Request se c'è un problema a recuperare 
+        #400 Bad Request se c'è un problema 
         raise HTTPException(status_code=400, detail=risultato["errore"])
         
     return {
@@ -39,7 +39,7 @@ def prezzo_live(ticker: str):
 @router.get("/history/{ticker}")
 def storico_prezzi(ticker: str, period: str = "1mo"):
  
-    #Recupera l'array storico dei prezzi. 
+    #Recupera l'array storico dei prezzi 
    
     risultato = ottieni_storico(ticker, period)
     if not risultato["valido"]:

@@ -12,7 +12,7 @@ function AiInsightsPage() {
     
     const [error, setError] = useState(null);
 
-    // LEGGIAMO L'ID DINAMICO!
+    
     const activePortfolioId = localStorage.getItem("activePortfolioId");
 
     const handleGeneratePortfolioReport = async () => {
@@ -54,7 +54,7 @@ function AiInsightsPage() {
             <Navbar /> 
             
             <div style={{ padding: "20px", maxWidth: "1000px", margin: "0 auto" }}>
-                <h1 style={{ color: "#2c3e50" }}>🤖 AI Financial Assistant</h1>
+                <h1 style={{ color: "#2c3e50" }}>AI Financial Assistant</h1>
                 <p style={{ color: "#7f8c8d", marginBottom: "30px" }}>
                     Sfrutta l'Intelligenza Artificiale Generativa per analizzare i tuoi investimenti.
                 </p>
@@ -66,7 +66,7 @@ function AiInsightsPage() {
                 )}
 
                 <div className="card" style={{ padding: "20px", marginBottom: "40px", backgroundColor: "#f8f9fa", borderRadius: "10px", border: "1px solid #e9ecef" }}>
-                    <h2>📊 Report del Portafoglio {activePortfolioId ? `#${activePortfolioId}` : ''}</h2>
+                    <h2>Report del Portafoglio {activePortfolioId ? `#${activePortfolioId}` : ''}</h2>
                     <button 
                         onClick={handleGeneratePortfolioReport} 
                         disabled={loadingPortfolio || !activePortfolioId}
@@ -78,15 +78,15 @@ function AiInsightsPage() {
                     {portfolioInsights && (
                         <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "15px" }}>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #0088FE" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>📝 Sintesi</h4>
+                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Sintesi</h4>
                                 <p style={{ margin: 0 }}>{portfolioInsights.summary}</p>
                             </div>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #00C49F" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>📈 Analisi Performance</h4>
+                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Analisi Performance</h4>
                                 <p style={{ margin: 0 }}>{portfolioInsights.performance_analysis}</p>
                             </div>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #FFBB28" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>⚖️ Diversificazione</h4>
+                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Diversificazione</h4>
                                 <p style={{ margin: 0 }}>{portfolioInsights.diversification_warning}</p>
                             </div>
                         </div>
@@ -94,7 +94,7 @@ function AiInsightsPage() {
                 </div>
 
                 <div className="card" style={{ padding: "20px", backgroundColor: "#f8f9fa", borderRadius: "10px", border: "1px solid #e9ecef" }}>
-                    <h2>🔎 Analizza un Titolo (News & Trend)</h2>
+                    <h2>Analizza un Titolo (News & Trend)</h2>
                     <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
                         <input 
                             type="text" 
@@ -115,11 +115,11 @@ function AiInsightsPage() {
                     {stockAnalysis && (
                         <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "15px" }}>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #8884d8" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>📉 Trend Mensile</h4>
+                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Trend Mensile</h4>
                                 <p style={{ margin: 0 }}>{stockAnalysis.trend_explanation}</p>
                             </div>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #ff8042" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>📰 Notizie Recenti</h4>
+                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Notizie Recenti</h4>
                                 <p style={{ margin: 0 }}>{stockAnalysis.news_summary}</p>
                             </div>
                             <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #FFBB28" }}>

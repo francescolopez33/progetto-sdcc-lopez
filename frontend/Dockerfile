@@ -1,22 +1,22 @@
-# 1. Usa l'immagine ufficiale di Node.js (versione light)
+#Usa immagine ufficiale di Node.js 
 FROM node:20-alpine
 
-# 2. Imposta la cartella di lavoro nel container
+#Imposta cartella di lavoro nel cont
 WORKDIR /app
 
-# 3. Copia i file di gestione delle dipendenze
+#Copia i file delle dipendenze
 COPY package*.json ./
 
-# 4. Installa le librerie di React/Vite
+#Installa le librerie di React
 RUN npm install
 
-# 5. Copia tutto il codice del frontend nel container
+#Copia tutto il codice del frontend nel container
 COPY . .
 
-# 6. Dichiara che il container ascolterà sulla porta di Vite (5173)
+#porta di ascolto
 EXPOSE 5173
 
-# 7. Avvia il server di sviluppo di Vite.
+#Avvia il server 
 
 CMD ["npm", "run", "dev", "--", "--host"]
 

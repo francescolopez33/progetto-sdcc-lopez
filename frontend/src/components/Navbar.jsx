@@ -81,7 +81,7 @@ useEffect(() => {
             Analytics
           </NavLink>
           <NavLink to="/ai-insights" className={({ isActive }) => isActive ? "app-nav__link active" : "app-nav__link"}>
-            AI Insights ✨
+            AI Insights 
           </NavLink>
         </nav>
 

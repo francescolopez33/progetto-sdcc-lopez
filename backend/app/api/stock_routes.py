@@ -33,17 +33,14 @@ def get_db():
         db.close()
 
 
-@router.post(
-    "",
-    response_model=StockResponse
-)
+@router.post("",response_model=StockResponse)
 def crea_stock(
         stock: StockCreate, #I dati inviati dall'utente 
         utente: User = Depends(get_current_user), #Verifica che l'utente abbia il Token
         db: Session = Depends(get_db)
 ):
     
-    #cerchiamo nel DB se esiste un portafoglio con l'ID richiesto 
+    #cerca nel DB se esiste un portafoglio con l'ID richiesto 
     #MA CHE APPARTENGA allo stesso utente che sta facendo la richiesta.
     portfolio = db.query(Portfolio).filter(
         Portfolio.id == stock.portfolio_id,
@@ -51,23 +48,20 @@ def crea_stock(
     ).first()
 
     if portfolio is None:
-        #Se non esiste, o se l'utente sta provando a modificare il portafoglio di un altro, blocchiamo la richiesta dando errore 404.
-        raise HTTPException(
-            status_code=404,
-            detail="Portfolio non trovato."
-        )
+        #Se non esiste, o se l'utente sta provando a modificare il portafoglio di un altro, blocca la richiesta 
+        raise HTTPException(status_code=404,detail="Portfolio non trovato.")
 
     
-    #nuova azione da inserire nel database
+    #nuova azione da inserire nel db
     nuovo_stock = Stock(
-        #Usiamo .upper() così se l'utente scrive "aapl", il DB salva "AAPL" in maiuscolo
+        #upper così se utente scrive minuscolo il ticker viene salvato in maiuscolo
         ticker=stock.ticker.upper(),
         quantita=stock.quantita,
         prezzo_acquisto=stock.prezzo_acquisto,
         portfolio_id=stock.portfolio_id
     )
 
-    #SALVATAGGIO
+    #salv
     db.add(nuovo_stock) #Aggiunge alla sessione
     db.commit()         #Conferma la scritura nel db
     db.refresh(nuovo_stock) #Recupera i dati 
@@ -76,10 +70,7 @@ def crea_stock(
     return nuovo_stock
 
 
-@router.get(
-    "",
-    response_model=list[StockResponse]
-)
+@router.get("",response_model=list[StockResponse])
 def lista_stock( #Restituisce tutti gli stock appartenenti ai portfolio dell'utente
         utente: User = Depends(get_current_user),
         db: Session = Depends(get_db)
@@ -93,10 +84,8 @@ def lista_stock( #Restituisce tutti gli stock appartenenti ai portfolio dell'ute
 
     return stocks
 
-@router.get(
-    "/{stock_id}",
-    response_model=StockResponse
-)
+
+@router.get("/{stock_id}",response_model=StockResponse)
 def dettaglio_stock( #dettaglio singolo stock
         stock_id: int,
         utente: User = Depends(get_current_user),
@@ -111,19 +100,12 @@ def dettaglio_stock( #dettaglio singolo stock
     ).first()
 
     if stock is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Stock non trovato."
-        )
+        raise HTTPException(status_code=404, detail="Stock non trovato.")
 
     return stock
 
 
-@router.put(
-    "/{stock_id}",
-    response_model=StockResponse
-)
+@router.put("/{stock_id}",response_model=StockResponse)
 def modifica_stock(
         stock_id: int,
         dati: StockUpdate,
@@ -166,24 +148,12 @@ def elimina_stock(
         db: Session = Depends(get_db)
 ):
 
-    stock = db.query(Stock).join(
-        Portfolio
-    ).filter(
-        Stock.id == stock_id,
-        Portfolio.user_id == utente.id
-    ).first()
+    stock = db.query(Stock).join(Portfolio).filter(Stock.id == stock_id,Portfolio.user_id == utente.id).first()
 
     if stock is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Stock non trovato."
-        )
+        raise HTTPException(status_code=404,detail="Stock non trovato.")
 
     db.delete(stock)
-
     db.commit()
 
-    return {
-        "message": "Stock eliminato correttamente."
-    }
+    return { "message": "Stock eliminato correttamente."}
