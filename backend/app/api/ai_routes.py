@@ -33,10 +33,10 @@ def get_ai_portfolio_insights(
     """
     Restituisce 3 insights AI strutturati: summary, performance e diversificazione.
     """
-    # 1. Recupero Dati reali
+    #Recupero Dati reali
     dati_finanziari = calcola_profitto_perdita_portafoglio(id=id, utente=utente, db=db)
     
-    # 2. Passo i dati all'AI
+    #Passo i dati all'AI
     insights = genera_portfolio_insights(dati_finanziari)
     
     return {
@@ -48,7 +48,7 @@ def get_ai_portfolio_insights(
 @router.get("/stock/{ticker}/analysis")
 def get_ai_stock_analysis(
     ticker: str,
-    utente: User = Depends(get_current_user) # Il buttafuori, così lo usano solo i loggati
+    utente: User = Depends(get_current_user) #lo usano solo i loggati
 ):
     """
     Recupera dati di mercato reali (trend e news) per un singolo ticker e usa l'AI 
@@ -56,23 +56,23 @@ def get_ai_stock_analysis(
     """
     stock = yf.Ticker(ticker)
 
-    # 1. Recupero dati storici dell'ultimo mese per capire il trend
+    #Recupero dati storici dell'ultimo mese 
     history = stock.history(period="1mo")
     trend_mensile = "Dati storici non disponibili."
     if not history.empty:
-        # Estraggo il primo e l'ultimo prezzo per capire se è salito o sceso
+        #Estraggo il primo e l'ultimo prezzo per capire se è salito o sceso
         prezzo_inizio = round(history['Close'].iloc[0], 2)
         prezzo_fine = round(history['Close'].iloc[-1], 2)
         trend_mensile = f"Prezzo a inizio mese: ${prezzo_inizio}, Prezzo attuale: ${prezzo_fine}"
 
-    # 2. Recupero i titoli delle ultime notizie (yfinance le fornisce gratis)
+    #Recupero i titoli delle ultime notizie (yfinance)
     news_data = stock.news
     titoli_notizie = []
     if news_data:
-        # Prendo solo i titoli delle prime 5 notizie
+        #Prendo solo i titoli delle prime 5 notizie
         titoli_notizie = [n.get('title', '') for n in news_data[:5]]
 
-    # 3. Mando tutto in pasto all'IA
+    #Mando tutto all'IA
     analisi = genera_analisi_singolo_titolo(
         ticker=ticker.upper(), 
         trend_mensile=trend_mensile, 

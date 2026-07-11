@@ -23,9 +23,9 @@ def genera_risposta_semplice(prompt: str) -> str:
     Funzione di test per verificare che la nuova API di Gemini risponda.
     """
     try:
-        # Chiamiamo il modello corretto usando la nuova sintassi
+        #Chima il modello 
         response = client.models.generate_content(
-            model='gemini-2.5-flash', 
+            model="gemini-2.5-flash", 
             contents=prompt
         )
         return response.text
@@ -76,7 +76,7 @@ def genera_portfolio_insights(dati_portfolio: dict) -> dict:
     try:
         
         response = client.models.generate_content(
-            model='gemini-1.5-flash', # o 2.5-flash 
+            model="gemini-2.5-flash", 
             contents=prompt,
             config={
                 "response_mime_type": "application/json", # <-- per avere un JSON 
@@ -115,7 +115,7 @@ def genera_analisi_singolo_titolo(ticker: str, trend_mensile: str, titoli_notizi
 
     try:
         response = client.models.generate_content(
-            model='gemini-1.5-flash', # Usiamo il modello veloce e stabile
+            model="gemini-2.5-flash", 
             contents=prompt,
             config={
                 "response_mime_type": "application/json",

@@ -14,6 +14,8 @@ router = APIRouter(
 
 @router.post("/register", response_model=UserResponse)
 def registra_utente(utente: UserRegister, db: Session = Depends(get_db)):
+    
+    #controllo email duplicata
     email_esistente = db.query(User).filter(User.email == utente.email).first()
     if email_esistente:
         raise HTTPException(status_code=400, detail="Email già registrata.")
