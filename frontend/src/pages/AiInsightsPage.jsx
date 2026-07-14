@@ -122,10 +122,22 @@ function AiInsightsPage() {
                                 <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Notizie Recenti</h4>
                                 <p style={{ margin: 0 }}>{stockAnalysis.news_summary}</p>
                             </div>
-                            <div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #FFBB28" }}>
-                                <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>💡 Titoli Simili Consigliati</h4>
-                                <p style={{ margin: 0 }}>{stockAnalysis.similar_stocks}</p>
-                            </div>
+                           {}
+<div style={{ padding: "15px", backgroundColor: "white", borderRadius: "8px", borderLeft: "5px solid #FFBB28" }}>
+    <h4 style={{ margin: "0 0 10px 0", color: "#333" }}>Titoli Simili Consigliati</h4>
+    
+    {Array.isArray(stockAnalysis.similar_stocks) ? (
+        <ul style={{ margin: 0, paddingLeft: "20px" }}>
+            {stockAnalysis.similar_stocks.map((item, index) => (
+                <li key={index} style={{ marginBottom: "5px" }}>
+                    <strong>{item.ticker}</strong>: {item.reason}
+                </li>
+            ))}
+        </ul>
+    ) : (
+        <p style={{ margin: 0 }}>{stockAnalysis.similar_stocks}</p>
+    )}
+</div>
                         </div>
                     )}
                 </div>
