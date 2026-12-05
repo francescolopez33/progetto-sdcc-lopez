@@ -32,12 +32,10 @@ Stock Portfolio Cloud consente a un utente registrato di creare e gestire uno o 
 - Richiesta di analisi su un singolo ticker basata sui prezzi storici recenti e sulle notizie disponibili.
 - Ricezione di descrizioni generate dall'IA e suggerimenti su titoli simili.
 
-Le funzionalità di IA utilizzano le API Gemini di Google tramite l'SDK Python Google Gen AI. La loro disponibilità dipende da una chiave API valida e dal servizio esterno.
+Le funzionalità di IA utilizzano le API Gemini di Google. La loro disponibilità dipende da una chiave API valida e dal servizio esterno.
 
 ## Stack tecnologico
 
-| Area | Tecnologie |
-|---|---|
 | Frontend | React, Vite, JavaScript, React Router, Axios, Recharts |
 | Backend | Python 3.10, FastAPI, Pydantic, SQLAlchemy, Uvicorn |
 | Database | PostgreSQL 15, driver PostgreSQL (`psycopg2-binary`) |
@@ -50,56 +48,26 @@ Le funzionalità di IA utilizzano le API Gemini di Google tramite l'SDK Python G
 
 L'applicazione è suddivisa in tre servizi orchestrati localmente tramite Docker Compose:
 
-```text
+
 Browser
-   |
-   v
+
 Frontend React + Vite (localhost:5173)
-   |
    | HTTP / API REST
    v
 Backend FastAPI (localhost:8000)
-   |                     |
-   v                     v
+
 PostgreSQL           Servizi esterni
 (porta 5432)         - Dati Yahoo Finance tramite yfinance
                      - Gemini API
-```
+
 
 Il frontend comunica con il backend FastAPI tramite richieste HTTP. Il backend gestisce l'autenticazione, le operazioni sui portafogli, i calcoli finanziari e le integrazioni con i servizi esterni. PostgreSQL memorizza gli account utente, i portafogli e le posizioni azionarie. Docker Compose avvia i container del frontend, del backend e del database.
-
-## Struttura del repository
-
-```text
-.
-├── backend/
-│   ├── app/
-│   │   ├── api/          # Rotte delle API REST
-│   │   ├── database/     # Engine e sessioni SQLAlchemy
-│   │   ├── models/       # Modelli del database
-│   │   ├── schemas/      # Schemi Pydantic per richieste e risposte
-│   │   ├── services/     # Servizi di autenticazione, finanza e IA
-│   │   ├── utils/        # Utility per autenticazione e sicurezza
-│   │   └── main.py       # Entry point dell'applicazione FastAPI
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── components/   # Componenti UI condivisi e grafici
-│   │   ├── pages/        # Dashboard, portafogli, caricamento, analisi, IA, login/registrazione
-│   │   └── services/     # Client API e helper di autenticazione
-│   ├── Dockerfile
-│   └── package.json
-└── docker-compose.yml
-```
 
 ## Requisiti
 
 - Docker Engine o Docker Desktop.
 - Docker Compose v2 (`docker compose`).
 - Una chiave API di Google Gemini per utilizzare le funzionalità di IA generativa.
-
-La configurazione Compose fornita è pensata per lo sviluppo locale. Consulta le note di sicurezza riportate di seguito prima di pubblicare o distribuire il progetto.
 
 ## Configurazione
 
@@ -268,6 +236,3 @@ Una verifica completa end-to-end richiede Docker, PostgreSQL, l'accesso funziona
 - **Deployment cloud:** in questo repository non sono inclusi script di deployment AWS, definizioni di infrastruttura o risorse cloud. Lo stato attuale supporta l'esecuzione locale containerizzata tramite Docker Compose, non un servizio distribuito in cloud.
 - **Schema del database:** le tabelle vengono create da SQLAlchemy all'avvio dell'applicazione; non è incluso alcun flusso di migrazione del database.
 
-## Contesto del progetto
-
-Questo repository fa parte di un progetto universitario di gruppo. Quando lo presenti in un CV o in un portfolio, descrivilo come un progetto collaborativo e specifica con precisione il tuo contributo individuale.
